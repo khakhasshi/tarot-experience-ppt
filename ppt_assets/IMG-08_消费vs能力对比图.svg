@@ -1,0 +1,28 @@
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#1f2937"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <text x="960" y="130" text-anchor="middle" fill="#f9fafb" font-size="62" font-weight="800" font-family="PingFang SC, Microsoft YaHei, sans-serif">价值重构：消费答案 vs 掌握能力</text>
+
+  <rect x="170" y="220" width="740" height="740" rx="32" fill="#1f2937" stroke="#ef4444" stroke-width="3"/>
+  <rect x="1010" y="220" width="740" height="740" rx="32" fill="#1f2937" stroke="#10b981" stroke-width="3"/>
+
+  <text x="540" y="330" text-anchor="middle" fill="#fecaca" font-size="54" font-weight="800" font-family="PingFang SC, Microsoft YaHei, sans-serif">反复看牌</text>
+  <text x="540" y="390" text-anchor="middle" fill="#fca5a5" font-size="34" font-family="PingFang SC, Microsoft YaHei, sans-serif">一次次买答案</text>
+  <text x="280" y="500" fill="#e5e7eb" font-size="36" font-family="PingFang SC, Microsoft YaHei, sans-serif">• 情绪缓解短期有效</text>
+  <text x="280" y="570" fill="#e5e7eb" font-size="36" font-family="PingFang SC, Microsoft YaHei, sans-serif">• 问题反复出现</text>
+  <text x="280" y="640" fill="#e5e7eb" font-size="36" font-family="PingFang SC, Microsoft YaHei, sans-serif">• 决策仍依赖他人</text>
+
+  <text x="1380" y="330" text-anchor="middle" fill="#a7f3d0" font-size="54" font-weight="800" font-family="PingFang SC, Microsoft YaHei, sans-serif">系统学习</text>
+  <text x="1380" y="390" text-anchor="middle" fill="#6ee7b7" font-size="34" font-family="PingFang SC, Microsoft YaHei, sans-serif">掌握可复用方法</text>
+  <text x="1120" y="500" fill="#e5e7eb" font-size="36" font-family="PingFang SC, Microsoft YaHei, sans-serif">• 独立梳理与判断</text>
+  <text x="1120" y="570" fill="#e5e7eb" font-size="36" font-family="PingFang SC, Microsoft YaHei, sans-serif">• 能完整表达建议</text>
+  <text x="1120" y="640" fill="#e5e7eb" font-size="36" font-family="PingFang SC, Microsoft YaHei, sans-serif">• 形成长期能力资产</text>
+
+  <text x="960" y="890" text-anchor="middle" fill="#f8fafc" font-size="42" font-weight="700" font-family="PingFang SC, Microsoft YaHei, sans-serif">不是“花钱买安心”，而是“投资可重复使用的能力”</text>
+</svg>

@@ -1,0 +1,3094 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>塔罗体验课PPT V2</title>
+  <style>
+    :root {
+      --bg: #090a13;
+      --ink: #f7f0df;
+      --muted: #ccbda2;
+      --line: rgba(235, 212, 158, 0.26);
+      --gold: #e6bf73;
+      --rose: #d39073;
+      --teal: #7abeb2;
+      --panel: rgba(13, 15, 28, 0.82);
+      --panel-2: rgba(9, 11, 21, 0.82);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      color: var(--ink);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background:
+        linear-gradient(135deg, rgba(8, 10, 20, 0.92) 0%, rgba(11, 9, 18, 0.94) 45%, rgba(7, 9, 18, 0.95) 100%),
+        radial-gradient(1200px 700px at 8% 0%, rgba(44, 65, 112, 0.55) 0%, rgba(16, 20, 42, 0.18) 46%, transparent 100%),
+        url('ppt_assets/theme/bg_star_north.png') left -140px top -160px / 980px no-repeat,
+        url('ppt_assets/theme/bg_star_south.png') right -180px bottom -220px / 980px no-repeat,
+        var(--bg);
+      background-attachment: fixed;
+    }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.08;
+      background-image:
+        radial-gradient(circle at 20% 30%, #fff 0 1px, transparent 1px),
+        radial-gradient(circle at 60% 70%, #fff 0 1px, transparent 1px),
+        radial-gradient(circle at 80% 20%, #fff 0 1px, transparent 1px);
+      background-size: 180px 180px;
+    }
+
+    .deck { position: relative; width: 100vw; height: 100vh; }
+    .deck::before,
+    .deck::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .deck::before {
+      background:
+        radial-gradient(540px 540px at 8% 86%, rgba(133, 89, 150, 0.12), transparent 72%),
+        radial-gradient(560px 560px at 92% 16%, rgba(85, 136, 139, 0.14), transparent 74%),
+        url('ppt_assets/external/cards/B2_月亮.jpg') right 40px top 48px / 320px auto no-repeat;
+      opacity: 0.2;
+      filter: saturate(0.9) contrast(0.95);
+    }
+    .deck::after {
+      background:
+        url('ppt_assets/external/cards/B3_战车.jpg') left 30px bottom 26px / 280px auto no-repeat;
+      opacity: 0.14;
+      filter: saturate(0.7) contrast(0.9);
+    }
+
+    .slide {
+      display: none;
+      position: absolute;
+      inset: 0;
+      padding: 46px 40px 30px;
+      grid-template-rows: auto 1fr auto;
+      gap: 18px;
+      animation: fadeIn .45s ease;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .slide.active { display: grid; }
+    .slide.cards-full {
+      grid-template-rows: auto 1fr auto;
+      gap: 8px;
+      padding: 28px 28px 18px;
+    }
+    .slide.draw-only {
+      grid-template-rows: 1fr;
+      padding: 12px;
+      gap: 0;
+    }
+    .slide.draw-only .head,
+    .slide.draw-only .footer {
+      display: none;
+    }
+    .slide.draw-only .body {
+      grid-template-columns: 1fr;
+      gap: 0;
+      height: 100%;
+    }
+    .slide.cover-hero {
+      grid-template-rows: 1fr;
+      padding: 0;
+      gap: 0;
+    }
+    .slide.cover-hero .head,
+    .slide.cover-hero .footer {
+      display: none;
+    }
+
+    .cover-hero-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #090a13;
+    }
+    .cover-hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(120deg, rgba(7, 10, 21, 0.78) 0%, rgba(7, 9, 18, 0.62) 42%, rgba(8, 10, 18, 0.86) 100%),
+        radial-gradient(880px 480px at 14% 20%, rgba(117, 86, 153, 0.32), transparent 68%),
+        radial-gradient(760px 420px at 78% 82%, rgba(56, 116, 126, 0.25), transparent 66%),
+        var(--cover-image, none) center center / cover no-repeat;
+      filter: saturate(1.08) contrast(1.03);
+      transform: scale(1.02);
+      animation: coverZoomIn 1.8s ease-out both;
+    }
+    .cover-hero-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(7, 10, 20, 0.78) 0%, rgba(7, 10, 20, 0.48) 46%, rgba(7, 10, 20, 0.76) 100%),
+        url('ppt_assets/external/cards/B3_战车.jpg') right -80px top 54% / 520px auto no-repeat,
+        url('ppt_assets/external/cards/B1_星币三.jpg') left -140px bottom -120px / 500px auto no-repeat;
+      mix-blend-mode: screen;
+      opacity: 0.2;
+    }
+    .cover-hero-content {
+      position: absolute;
+      left: clamp(52px, 7vw, 120px);
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
+      width: min(650px, 50vw);
+      display: grid;
+      gap: 18px;
+      animation: coverContentIn .9s ease-out .18s both;
+    }
+    .cover-academy {
+      position: absolute;
+      left: clamp(36px, 4.4vw, 86px);
+      top: clamp(26px, 4.5vh, 54px);
+      z-index: 3;
+      display: inline-flex;
+      width: fit-content;
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(230, 191, 115, 0.62);
+      background: rgba(22, 18, 12, 0.58);
+      color: #ffe8b6;
+      letter-spacing: 7px;
+      font-size: clamp(34px, 3.8vw, 56px);
+      font-family: "Kaiti SC", "STKaiti", "Songti SC", serif;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    .cover-host {
+      position: absolute;
+      right: -8%;
+      bottom: 4%;
+      width: 50%;
+      height: 90%;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    .cover-host img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      object-position: center;
+      -webkit-mask-image: linear-gradient(to top, transparent 0%, black 20%, black 85%, transparent 100%);
+      mask-image: linear-gradient(to top, transparent 0%, black 20%, black 85%, transparent 100%);
+    }
+    .cover-host-placeholder {
+      position: absolute;
+      right: 8%;
+      bottom: 0;
+      width: 350px;
+      height: 500px;
+      z-index: 2;
+      border: 2px dashed rgba(255,255,255,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255,255,255,0.5);
+      font-size: 24px;
+      border-radius: 12px 12px 0 0;
+    }
+
+    .cover-main-title {
+      margin: 0;
+      font-size: clamp(54px, 6vw, 102px);
+      line-height: 1.15;
+      letter-spacing: 2px;
+      white-space: normal;
+      word-break: keep-all;
+      color: #f8e3b1;
+      font-family: "Kaiti SC", "STKaiti", "Songti SC", serif;
+      text-shadow: 0 10px 36px rgba(0, 0, 0, 0.52);
+      animation: coverTitleGlow 2.2s ease-out .3s both;
+    }
+    .cover-sub {
+      margin: 0;
+      font-size: clamp(24px, 2.2vw, 34px);
+      line-height: 1.45;
+      color: #efe7da;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      letter-spacing: 1px;
+    }
+    .cover-line {
+      width: min(460px, 54vw);
+      height: 2px;
+      background: linear-gradient(90deg, rgba(230, 191, 115, 0.95), rgba(230, 191, 115, 0.08));
+      margin: 8px 0 2px;
+    }
+
+    .slide.image-only {
+      grid-template-rows: 1fr;
+      gap: 0;
+      padding: 24px 28px 18px;
+    }
+    .slide.image-only .head {
+      position: absolute;
+      left: 28px;
+      right: 28px;
+      top: 16px;
+      z-index: 3;
+      background: linear-gradient(180deg, rgba(6, 10, 20, 0.72), rgba(6, 10, 20, 0.18));
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+    .slide.image-only .footer {
+      position: absolute;
+      left: 28px;
+      right: 28px;
+      bottom: 14px;
+      z-index: 3;
+      background: linear-gradient(0deg, rgba(6, 10, 20, 0.72), rgba(6, 10, 20, 0.12));
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+    .slide.table-slide {
+      padding: 30px 34px 24px;
+      background: linear-gradient(180deg, rgba(15, 16, 31, 0.92) 0%, rgba(12, 14, 25, 0.94) 100%);
+      color: #f2eadb;
+      animation: fadeIn .45s ease;
+    }
+    .slide.table-slide .head {
+      border-bottom: none;
+      padding-bottom: 0;
+      align-items: flex-start;
+    }
+    .slide.table-slide .stage,
+    .slide.table-slide .title,
+    .slide.table-slide .footer,
+    .slide.table-slide .note-dock {
+      color: #dfc082;
+    }
+    .slide.table-slide .footer {
+      display: none;
+    }
+    .slide.table-slide .title {
+      font-size: 46px;
+      color: #f0d9a4;
+      line-height: 1.15;
+    }
+    .table-slide-shell {
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 10px;
+      min-height: 0;
+      height: 100%;
+      padding-top: 6px;
+    }
+    .table-slide-kicker {
+      align-self: start;
+      display: inline-flex;
+      width: fit-content;
+      max-width: 100%;
+      padding: 8px 16px;
+      border-radius: 12px;
+      background: linear-gradient(160deg, #5b4a2b 0%, #8a6a3c 100%);
+      color: #fff2ce;
+      font-size: 24px;
+      line-height: 1.3;
+      box-shadow: 0 10px 24px rgba(9, 6, 3, 0.36);
+    }
+    .table-slide-kicker.is-wide {
+      max-width: 76%;
+      background: linear-gradient(160deg, #68512f 0%, #8f6f42 100%);
+    }
+    .table-slide-subtitle {
+      font-size: 16px;
+      line-height: 1.4;
+      color: #d8c9a9;
+      margin-top: 2px;
+      max-width: 86%;
+    }
+    .table-slide-table-wrap {
+      min-height: 0;
+      overflow: hidden;
+      border-radius: 14px;
+      box-shadow: 0 12px 28px rgba(2, 2, 5, 0.35);
+      border: 1px solid rgba(229, 199, 145, 0.4);
+      background: rgba(24, 19, 14, 0.75);
+    }
+    .table-slide-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      color: #f4ecd9;
+      font-size: 18px;
+    }
+    .table-slide-table th,
+    .table-slide-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(230, 211, 178, 0.2);
+      vertical-align: middle;
+      word-break: break-word;
+    }
+    .table-slide-table th {
+      background: linear-gradient(180deg, #69502f 0%, #8f6d40 100%);
+      color: #fff4d8;
+      font-weight: 700;
+      font-size: 18px;
+      text-align: left;
+    }
+    .table-slide-table tr:nth-child(even) td {
+      background: rgba(52, 39, 24, 0.45);
+    }
+    .table-slide-table tr:nth-child(odd) td {
+      background: rgba(35, 26, 16, 0.45);
+    }
+    .table-slide-table td strong {
+      color: #f2d48f;
+    }
+    .table-slide-grid-4 th:nth-child(1),
+    .table-slide-grid-4 td:nth-child(1) { width: 20%; }
+    .table-slide-grid-4 th:nth-child(2),
+    .table-slide-grid-4 td:nth-child(2) { width: 18%; }
+    .table-slide-grid-4 th:nth-child(3),
+    .table-slide-grid-4 td:nth-child(3) { width: 30%; }
+    .table-slide-grid-4 th:nth-child(4),
+    .table-slide-grid-4 td:nth-child(4) { width: 32%; }
+    .table-slide-grid-3 th:nth-child(1),
+    .table-slide-grid-3 td:nth-child(1) { width: 22%; }
+    .table-slide-grid-3 th:nth-child(2),
+    .table-slide-grid-3 td:nth-child(2) { width: 22%; }
+    .table-slide-grid-3 th:nth-child(3),
+    .table-slide-grid-3 td:nth-child(3) { width: 56%; }
+    .table-slide-grid-5 th:nth-child(1),
+    .table-slide-grid-5 td:nth-child(1) { width: 14%; }
+    .table-slide-grid-5 th:nth-child(2),
+    .table-slide-grid-5 td:nth-child(2) { width: 12%; }
+    .table-slide-grid-5 th:nth-child(3),
+    .table-slide-grid-5 td:nth-child(3) { width: 24%; }
+    .table-slide-grid-5 th:nth-child(4),
+    .table-slide-grid-5 td:nth-child(4) { width: 50%; }
+    .table-slide-grid-4rows th:nth-child(1),
+    .table-slide-grid-4rows td:nth-child(1) { width: 18%; }
+    .table-slide-grid-4rows th:nth-child(2),
+    .table-slide-grid-4rows td:nth-child(2) { width: 20%; }
+    .table-slide-grid-4rows th:nth-child(3),
+    .table-slide-grid-4rows td:nth-child(3) { width: 62%; }
+    .table-slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #d7c3a2;
+      font-size: 16px;
+      padding-top: 2px;
+    }
+
+    .feature-shell {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-rows: 1fr;
+      gap: 14px;
+    }
+    .feature-shell.has-subtitle {
+      grid-template-rows: auto 1fr;
+    }
+    .feature-subtitle {
+      font-size: 18px;
+      color: #d8c9a9;
+      line-height: 1.6;
+      max-width: 92%;
+    }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+      min-height: 0;
+      height: 100%;
+      align-items: stretch;
+      justify-items: center;
+      align-content: center;
+    }
+    .feature-card {
+      width: min(100%, 460px);
+      border: 1px solid rgba(230, 191, 115, 0.36);
+      border-radius: 16px;
+      background:
+        radial-gradient(240px 140px at 18% 10%, rgba(230, 191, 115, 0.16), transparent 72%),
+        linear-gradient(160deg, rgba(18, 21, 38, 0.92), rgba(11, 14, 28, 0.92));
+      padding: 18px 16px;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      height: 100%;
+    }
+    .feature-card-hidden {
+      display: none;
+    }
+    .feature-step-hint {
+      margin-top: 8px;
+      font-size: 15px;
+      color: #fce7a8;
+      letter-spacing: 0.3px;
+      opacity: 0.9;
+    }
+    .feature-step-hint.is-hidden {
+      display: none;
+    }
+    .feature-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: #fff3cf;
+      border: 1px solid rgba(230, 191, 115, 0.52);
+      background: rgba(230, 191, 115, 0.12);
+    }
+    .feature-title {
+      font-size: 28px;
+      line-height: 1.35;
+      color: #f7dfab;
+      font-family: "Kaiti SC", "STKaiti", "Songti SC", serif;
+      font-weight: 700;
+    }
+    .feature-lines {
+      margin: 0;
+      padding-left: 20px;
+      color: #efe9dc;
+      font-size: 19px;
+      line-height: 1.7;
+    }
+    .feature-lines li::marker {
+      color: #e6bf73;
+    }
+
+    .knowledge-shell {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 12px;
+      padding: 10px 4px;
+    }
+    .knowledge-subtitle {
+      font-size: 18px;
+      color: #d8c9a9;
+      line-height: 1.55;
+      max-width: 96%;
+    }
+    .knowledge-grid {
+      display: grid;
+      gap: 14px;
+      min-height: 0;
+      align-content: center;
+    }
+    .knowledge-grid.grid-6 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .knowledge-grid.grid-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .knowledge-grid.grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .knowledge-grid.grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .knowledge-card {
+      background:
+        radial-gradient(240px 140px at 18% 10%, rgba(230, 191, 115, 0.16), transparent 72%),
+        linear-gradient(160deg, rgba(18, 21, 38, 0.92), rgba(11, 14, 28, 0.92));
+      border: 1px solid rgba(230, 191, 115, 0.34);
+      border-radius: 14px;
+      padding: 10px 10px 8px;
+      display: grid;
+      grid-template-rows: minmax(140px, 1fr) auto;
+      gap: 8px;
+      min-height: 0;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+    }
+    .knowledge-image-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      background: rgba(9, 12, 22, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .knowledge-image-wrap img {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 240px;
+      object-fit: contain;
+      display: block;
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .knowledge-card-title {
+      margin: 0;
+      font-size: 20px;
+      color: #f7dfab;
+      line-height: 1.3;
+      font-family: "Kaiti SC", "STKaiti", "Songti SC", serif;
+      font-weight: 700;
+    }
+    .knowledge-card-desc {
+      margin: 4px 0 0;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #efe9dc;
+    }
+    .knowledge-tip {
+      font-size: 14px;
+      color: #fce7a8;
+      letter-spacing: 0.2px;
+      opacity: 0.92;
+    }
+
+    .knowledge-shell.knowledge-major-full .knowledge-subtitle,
+    .knowledge-shell.knowledge-major-full .knowledge-tip,
+    .knowledge-shell.knowledge-clean-center .knowledge-subtitle,
+    .knowledge-shell.knowledge-clean-center .knowledge-tip {
+      display: none;
+    }
+    .knowledge-shell.knowledge-major-full,
+    .knowledge-shell.knowledge-clean-center {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: stretch;
+      height: 100%;
+      padding: 0;
+      gap: 0;
+    }
+    .knowledge-shell.knowledge-major-full .knowledge-grid,
+    .knowledge-shell.knowledge-clean-center .knowledge-grid {
+      width: 100%;
+      margin: 0 auto;
+      align-content: center;
+      justify-items: center;
+      gap: 14px;
+    }
+    .knowledge-shell.knowledge-clean-center .knowledge-grid {
+      gap: 24px;
+    }
+    .knowledge-shell.knowledge-clean-center .knowledge-grid.grid-4 {
+      row-gap: 26px;
+      column-gap: 34px;
+    }
+    .knowledge-shell.knowledge-clean-center .knowledge-grid.grid-3 {
+      row-gap: 24px;
+      column-gap: 30px;
+    }
+    .knowledge-shell.knowledge-major-full .knowledge-grid {
+      gap: 12px;
+    }
+    .knowledge-shell.knowledge-major-full .knowledge-card,
+    .knowledge-shell.knowledge-clean-center .knowledge-card {
+      width: 100%;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      border-radius: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .knowledge-shell.knowledge-clean-center .knowledge-card {
+      padding: 6px 8px 2px;
+      max-width: 460px;
+      gap: 10px;
+    }
+    .knowledge-shell.knowledge-major-full .knowledge-card {
+      gap: 6px;
+    }
+    .knowledge-shell.knowledge-major-full .knowledge-image-wrap,
+    .knowledge-shell.knowledge-clean-center .knowledge-image-wrap {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      overflow: visible;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .knowledge-shell.knowledge-major-full .knowledge-image-wrap img,
+    .knowledge-shell.knowledge-clean-center .knowledge-image-wrap img {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      object-fit: contain;
+      background: transparent;
+      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.32));
+      transform: none;
+      transform-origin: center;
+    }
+    .knowledge-shell.knowledge-major-full .knowledge-card-title,
+    .knowledge-shell.knowledge-clean-center .knowledge-card-title,
+    .knowledge-shell.knowledge-major-full .knowledge-card-desc,
+    .knowledge-shell.knowledge-clean-center .knowledge-card-desc {
+      width: 100%;
+      text-align: center;
+    }
+    .knowledge-shell.knowledge-major-full .knowledge-card-title,
+    .knowledge-shell.knowledge-clean-center .knowledge-card-title {
+      font-size: 24px;
+      line-height: 1.2;
+    }
+    .knowledge-shell.knowledge-clean-center .knowledge-card-title {
+      margin-top: 2px;
+    }
+    .knowledge-shell.knowledge-major-full .knowledge-card-desc,
+    .knowledge-shell.knowledge-clean-center .knowledge-card-desc {
+      margin-top: 2px;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+    .knowledge-shell.knowledge-clean-center .knowledge-card-desc {
+      margin-top: 8px;
+      max-width: 96%;
+    }
+
+    .knowledge-shell.knowledge-major-full .knowledge-image-wrap img {
+      max-height: min(22vh, 240px);
+      transform: none;
+    }
+    .knowledge-shell.knowledge-clean-center .knowledge-grid.grid-4 .knowledge-image-wrap img {
+      max-height: min(32vh, 420px);
+    }
+    .knowledge-shell.knowledge-clean-center .knowledge-grid.grid-3 .knowledge-image-wrap img {
+      max-height: min(36vh, 500px);
+    }
+
+    .image-grid-shell {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+    .image-grid-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      border: 1px solid rgba(230, 191, 115, 0.34);
+      background: rgba(8, 11, 20, 0.9);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.34);
+      min-height: 100%;
+    }
+    .image-grid-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scale(1.03);
+      filter: saturate(1.03) contrast(1.03);
+    }
+    .image-grid-shell.origin-system {
+      grid-template-columns: minmax(0, 1.2fr) minmax(360px, 0.8fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: 18px;
+    }
+    .origin-feature-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      border: 1px solid rgba(230, 191, 115, 0.36);
+      background:
+        linear-gradient(180deg, rgba(8, 11, 20, 0.2), rgba(8, 11, 20, 0.9)),
+        radial-gradient(520px 220px at 35% 20%, rgba(230, 191, 115, 0.18), transparent 72%),
+        rgba(8, 11, 20, 0.92);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.36);
+      min-height: 100%;
+      display: grid;
+      grid-template-rows: 1fr auto;
+    }
+    .origin-feature-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(1.05) contrast(1.05);
+    }
+    .origin-feature-copy {
+      padding: 14px 18px 18px;
+      color: #fff2d2;
+      background: linear-gradient(180deg, rgba(9, 12, 22, 0.2), rgba(9, 12, 22, 0.9));
+      border-top: 1px solid rgba(230, 191, 115, 0.22);
+    }
+    .origin-feature-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(230, 191, 115, 0.14);
+      border: 1px solid rgba(230, 191, 115, 0.36);
+      color: #ffe2a4;
+      font-size: 16px;
+      letter-spacing: 0.4px;
+      margin-bottom: 10px;
+    }
+    .origin-feature-title {
+      font-size: 34px;
+      line-height: 1.15;
+      color: #ffe4aa;
+      font-family: "Kaiti SC", "STKaiti", "Songti SC", serif;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .origin-feature-desc {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.55;
+      color: #f3e7c7;
+    }
+    .origin-side-stack {
+      display: grid;
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      min-height: 0;
+    }
+    .origin-mini-card {
+      overflow: hidden;
+      border-radius: 20px;
+      border: 1px solid rgba(230, 191, 115, 0.28);
+      background: rgba(10, 13, 22, 0.9);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      min-height: 0;
+    }
+    .origin-mini-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .origin-mini-copy {
+      padding: 14px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+    .origin-mini-title {
+      font-size: 24px;
+      line-height: 1.18;
+      color: #ffe4aa;
+      font-weight: 700;
+      font-family: "Kaiti SC", "STKaiti", "Songti SC", serif;
+    }
+    .origin-mini-desc {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.5;
+      color: #efe2c0;
+    }
+    .origin-bottom-strip {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .origin-chip {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(230, 191, 115, 0.12);
+      border: 1px solid rgba(230, 191, 115, 0.24);
+      color: #f7e5bc;
+      font-size: 16px;
+      line-height: 1.45;
+      text-align: center;
+    }
+    .image-grid-caption {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(11, 13, 24, 0.2), rgba(11, 13, 24, 0.88));
+      border: 1px solid rgba(230, 191, 115, 0.34);
+      color: #fff2d2;
+      text-align: center;
+    }
+    .image-grid-title {
+      font-size: 28px;
+      line-height: 1.2;
+      font-weight: 700;
+      color: #ffe0a1;
+      font-family: "Kaiti SC", "STKaiti", "Songti SC", serif;
+    }
+    .image-grid-desc {
+      margin-top: 6px;
+      font-size: 15px;
+      line-height: 1.45;
+      color: #f0e2c2;
+    }
+    .slide.image-grid-slide {
+      padding: 18px 22px 16px;
+    }
+    .slide.image-grid-slide .head {
+      padding-bottom: 6px;
+    }
+    .slide.image-grid-slide .title {
+      font-size: 54px;
+      color: #ffe3a8;
+    }
+    .slide.image-grid-slide .body.single {
+      min-height: calc(100vh - 190px);
+      align-items: stretch;
+    }
+    .slide.image-grid-slide .visual {
+      min-height: calc(100vh - 210px);
+      padding: 0;
+      border: none;
+      background: transparent;
+      overflow: visible;
+    }
+    .slide.image-grid-slide.origin-system-slide .visual {
+      min-height: calc(100vh - 220px);
+    }
+    .slide.image-grid-slide .footer {
+      display: none;
+    }
+    .slide.tarot-what-slide .image-grid-shell {
+      grid-template-columns: 1fr;
+      gap: 0;
+      height: calc(100vh - 220px);
+    }
+    .slide.tarot-what-slide .image-grid-card {
+      min-height: 100%;
+      border-radius: 22px;
+      border: 1px solid rgba(230, 191, 115, 0.42);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+    }
+    .slide.tarot-what-slide .image-grid-card img {
+      object-fit: contain;
+      background: radial-gradient(560px 280px at 52% 44%, rgba(123, 94, 157, 0.2), rgba(8, 11, 20, 0.88));
+      transform: none;
+    }
+    .slide.tarot-what-slide .image-grid-caption {
+      left: 24px;
+      right: 24px;
+      bottom: 22px;
+      padding: 18px 20px;
+      border-radius: 16px;
+      text-align: left;
+      background: linear-gradient(180deg, rgba(9, 12, 22, 0.15), rgba(9, 12, 22, 0.92));
+    }
+    .slide.tarot-what-slide .image-grid-title {
+      font-size: 42px;
+      color: #ffe7b6;
+      letter-spacing: 0.6px;
+    }
+    .slide.tarot-what-slide .image-grid-desc {
+      margin-top: 10px;
+      font-size: 22px;
+      line-height: 1.55;
+      color: #f5e9cb;
+      max-width: 90%;
+    }
+
+    @media (max-width: 1180px) {
+      .knowledge-grid.grid-6,
+      .knowledge-grid.grid-4,
+      .knowledge-grid.grid-3,
+      .knowledge-grid.grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .knowledge-image-wrap img {
+        max-height: 190px;
+      }
+      .knowledge-shell.knowledge-major-full .knowledge-image-wrap img {
+        max-height: min(20vh, 210px);
+      }
+      .knowledge-shell.knowledge-clean-center .knowledge-grid.grid-4 .knowledge-image-wrap img {
+        max-height: min(27vh, 320px);
+      }
+      .knowledge-shell.knowledge-clean-center .knowledge-grid.grid-3 .knowledge-image-wrap img {
+        max-height: min(31vh, 380px);
+      }
+      .image-grid-shell {
+        grid-template-columns: 1fr;
+      }
+      .image-grid-shell.origin-system {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+      }
+      .origin-feature-card {
+        min-height: 520px;
+      }
+      .origin-mini-card {
+        grid-template-columns: 1fr;
+      }
+      .origin-bottom-strip {
+        grid-template-columns: 1fr;
+      }
+      .slide.image-grid-slide .body.single {
+        min-height: auto;
+      }
+      .slide.image-grid-slide .visual {
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .knowledge-grid.grid-6,
+      .knowledge-grid.grid-4,
+      .knowledge-grid.grid-3,
+      .knowledge-grid.grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .knowledge-subtitle {
+        font-size: 16px;
+      }
+      .knowledge-card-title {
+        font-size: 18px;
+      }
+      .knowledge-shell.knowledge-major-full .knowledge-image-wrap img {
+        max-height: min(17vh, 170px);
+      }
+      .knowledge-shell.knowledge-clean-center .knowledge-grid.grid-4 .knowledge-image-wrap img {
+        max-height: min(24vh, 250px);
+      }
+      .knowledge-shell.knowledge-clean-center .knowledge-grid.grid-3 .knowledge-image-wrap img {
+        max-height: min(26vh, 280px);
+      }
+      .knowledge-shell.knowledge-major-full .knowledge-card-title,
+      .knowledge-shell.knowledge-clean-center .knowledge-card-title {
+        font-size: 20px;
+      }
+      .knowledge-shell.knowledge-major-full .knowledge-card-desc,
+      .knowledge-shell.knowledge-clean-center .knowledge-card-desc {
+        font-size: 14px;
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes coverZoomIn {
+      from { opacity: 0.78; transform: scale(1.07); }
+      to { opacity: 1; transform: scale(1.02); }
+    }
+    @keyframes coverContentIn {
+      from { opacity: 0; transform: translateY(calc(-50% + 20px)); }
+      to { opacity: 1; transform: translateY(-50%); }
+    }
+    @keyframes coverTitleGlow {
+      0% { text-shadow: 0 0 0 rgba(230, 191, 115, 0), 0 10px 36px rgba(0, 0, 0, 0.52); }
+      55% { text-shadow: 0 0 26px rgba(230, 191, 115, 0.2), 0 10px 36px rgba(0, 0, 0, 0.56); }
+      100% { text-shadow: 0 10px 36px rgba(0, 0, 0, 0.52); }
+    }
+    @keyframes textReveal {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 10px;
+    }
+    .stage {
+      font-size: 15px;
+      letter-spacing: 2px;
+      color: var(--gold);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-family: "Avenir Next", "PingFang SC", sans-serif;
+      background: rgba(230, 191, 115, 0.14);
+      border: 1px solid rgba(230, 191, 115, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .title {
+      margin: 0;
+      font-size: 52px;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      font-family: "Kaiti SC", "STKaiti", "Songti SC", serif;
+      color: #f8e4b6;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .body {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+    }
+    .body.single { grid-template-columns: 1fr; }
+    .slide.image-only .body.single {
+      place-items: center;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 24px 26px;
+      min-height: 0;
+    }
+    .panel.single-story {
+      width: min(1240px, 100%);
+      margin: 0 auto;
+      min-height: calc(100vh - 290px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(155deg, rgba(20, 24, 45, 0.84), rgba(11, 14, 28, 0.9));
+      border-color: rgba(230, 191, 115, 0.35);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+    }
+
+    .bullets {
+      margin: 0;
+      padding-left: 24px;
+      font-size: 30px;
+      line-height: 1.5;
+      color: #f8f0de;
+    }
+    .panel.single-story .bullets {
+      font-size: clamp(34px, 4.2vw, 56px);
+      line-height: 1.45;
+      max-width: 88%;
+    }
+    .line-item-hidden {
+      display: none;
+    }
+    .line-step-hint {
+      margin-top: 18px;
+      font-size: 16px;
+      color: #fce7a8;
+      letter-spacing: 0.3px;
+      opacity: 0.92;
+    }
+    .line-step-hint.is-hidden {
+      display: none;
+    }
+    .bullets li { margin: 6px 0; }
+    .bullets li::marker {
+      color: #e6bf73;
+    }
+
+    .callout {
+      margin-top: 16px;
+      display: inline-block;
+      padding: 8px 14px;
+      font-size: 18px;
+      border-radius: 999px;
+      color: #fff2d2;
+      border: 1px solid rgba(230, 191, 115, 0.68);
+      background: rgba(230, 191, 115, 0.2);
+    }
+
+    .visual {
+      background: var(--panel-2);
+      border: 2px dashed rgba(230, 191, 115, 0.28);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 420px;
+      position: relative;
+    }
+    .visual.fullbleed {
+      min-height: calc(100vh - 76px);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .visual.fullbleed img {
+      object-fit: contain;
+      width: 100%;
+      height: 100%;
+    }
+    .visual.method-center {
+      width: 100%;
+      height: calc(100vh - 160px);
+      margin: -20px auto 0;
+      border: none !important;
+      background: transparent !important;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .visual.method-center img {
+      width: 100%;
+      max-width: 1200px;
+      height: auto;
+      max-height: calc(100vh - 160px);
+      object-fit: contain;
+      background: transparent;
+      border-radius: 12px;
+      box-shadow: 0 16px 48px -12px rgba(0,0,0,0.6);
+      filter: saturate(1.04) contrast(1.02);
+      margin: 0 auto;
+    }
+    .visual.method-flow {
+      width: min(1500px, 100%);
+      min-height: calc(100vh - 260px);
+      margin: 0 auto;
+      border: 1px solid rgba(230, 191, 115, 0.34);
+      border-radius: 22px;
+      background:
+        radial-gradient(560px 280px at 52% 38%, rgba(139, 103, 173, 0.22), transparent 68%),
+        linear-gradient(160deg, rgba(14, 17, 32, 0.88), rgba(8, 10, 20, 0.9));
+      padding: 32px 28px;
+      align-items: stretch;
+    }
+    .method-flow-wrap {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+      align-items: center;
+    }
+    .method-step {
+      opacity: 0;
+      transform: translateY(14px) scale(0.95);
+      transition: transform .35s ease, opacity .28s ease, box-shadow .28s ease;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(230, 191, 115, 0.4);
+      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.35);
+      background: rgba(8, 11, 20, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 380px;
+    }
+    .method-step.revealed {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .method-step.active {
+      box-shadow: 0 16px 42px rgba(224, 177, 92, 0.28);
+      border-color: rgba(230, 191, 115, 0.88);
+    }
+    .method-step img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      background: transparent;
+      display: block;
+    }
+    .method-flow-hint {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      font-size: 14px;
+      color: #ffebbf;
+      background: rgba(25, 18, 13, 0.76);
+      border: 1px solid rgba(230, 191, 115, 0.62);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+    .visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #070b16;
+    }
+    .ph {
+      text-align: center;
+      color: #99d5ca;
+      font-size: 28px;
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 18px;
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+    }
+
+    .note-dock {
+      position: fixed;
+      right: 14px;
+      top: 14px;
+      width: 460px;
+      max-height: 74vh;
+      overflow: auto;
+      background: rgba(6, 10, 20, 0.92);
+      border: 1px solid rgba(240, 143, 110, 0.5);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: none;
+      z-index: 9;
+    }
+
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      width: 100%;
+      max-width: 800px;
+      margin: 0 auto;
+      margin-top: 2rem;
+    }
+    .chat-bubble {
+      max-width: 70%;
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      font-size: 1.3rem;
+      line-height: 1.6;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.4s ease;
+    }
+    .chat-bubble.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .chat-bubble.left {
+      align-self: flex-start;
+      background: rgba(30,30,40, 0.8);
+      border: 1px solid #444;
+      border-bottom-left-radius: 4px;
+    }
+    .chat-bubble.right {
+      align-self: flex-end;
+      background: rgba(200, 160, 99, 0.2);
+      border: 1px solid #c9a063;
+      color: #f8e3b1;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-final-text {
+      text-align: center;
+      margin-top: 3rem;
+      font-size: 1.5rem;
+      font-weight: 500;
+      color: #fff;
+      opacity: 0;
+      transform: scale(0.95);
+      transition: all 0.5s ease;
+      background: linear-gradient(90deg, transparent, rgba(200, 160, 99, 0.15), transparent);
+      padding: 1.5rem;
+      border-top: 1px solid rgba(200, 160, 99, 0.3);
+      border-bottom: 1px solid rgba(200, 160, 99, 0.3);
+    }
+    .chat-final-text.revealed {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .note-dock.show { display: block; }
+    .note-title {
+      color: #ffd9c9;
+      font-size: 18px;
+      margin: 0 0 6px;
+      font-weight: 700;
+    }
+    .note-sub {
+      color: #fce7a8;
+      margin: 10px 0 4px;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+    }
+    .note-body {
+      margin: 0;
+      color: #f3ece8;
+      font-size: 15px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .cards-wrap {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px;
+      width: 100%;
+      padding: 0;
+      height: 100%;
+      align-items: center;
+      justify-items: center;
+    }
+    .cards-wrap.cards-full {
+      gap: 20px;
+      height: auto;
+      min-height: 0;
+      margin-bottom: 16px;
+      margin-top: 12px;
+    }
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      height: 100%;
+      width: 100%;
+    }
+    .cards-stack .visual {
+      width: 100%;
+    }
+    .card-slot {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      border-radius: 14px;
+      opacity: 0;
+      transform: rotateY(130deg) scale(0.82);
+      transform-style: preserve-3d;
+      transition: transform .42s ease, opacity .32s ease, box-shadow .32s ease;
+      border: 1px solid rgba(224, 177, 92, 0.5);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+      cursor: pointer;
+      background: #070b16;
+      width: 100%;
+      max-width: 180px;
+    }
+    .cards-full .card-slot {
+      max-width: 300px;
+      height: 440px;
+      box-shadow: 0 12px 48px rgba(224, 177, 92, 0.25);
+    }
+    .card-slot.revealed {
+      opacity: 1;
+      transform: rotateY(0deg) scale(1);
+    }
+    .card-slot.active {
+      transform: translateY(-6px) scale(1.1);
+      box-shadow: 0 16px 36px rgba(224, 177, 92, 0.38);
+      border-color: rgba(224, 177, 92, 0.95);
+      z-index: 2;
+    }
+    .card-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #050913;
+    }
+    .card-slot.is-reversed img,
+    .card-detail.is-reversed img {
+      transform: rotate(180deg);
+    }
+    .card-ph {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px;
+      font-size: 20px;
+      line-height: 1.4;
+      color: #9ddfd4;
+      background: linear-gradient(165deg, rgba(24, 34, 64, 0.96), rgba(8, 13, 28, 0.96));
+    }
+    .card-tag {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      text-align: center;
+      font-size: 16px;
+      color: #fff1cc;
+      background: linear-gradient(180deg, rgba(20, 17, 14, 0.78), rgba(8, 8, 12, 0.72));
+      border: 1px solid rgba(230, 191, 115, 0.36);
+      border-radius: 8px;
+      padding: 6px 7px;
+      font-family: "Kaiti SC", "STKaiti", serif;
+    }
+    .step-hint {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      font-size: 14px;
+      color: #ffebbf;
+      background: rgba(25, 18, 13, 0.76);
+      border: 1px solid rgba(230, 191, 115, 0.62);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+    .step-hint,
+    .line-step-hint,
+    .feature-step-hint,
+    .method-flow-hint {
+      display: none !important;
+    }
+
+    .auto-visual {
+      align-items: stretch;
+      justify-content: stretch;
+      padding: 20px;
+      background:
+        radial-gradient(440px 220px at 15% 15%, rgba(224, 177, 92, 0.26), transparent 72%),
+        radial-gradient(420px 240px at 85% 88%, rgba(92, 196, 178, 0.22), transparent 72%),
+        linear-gradient(145deg, rgba(20, 33, 63, 0.92), rgba(7, 11, 24, 0.94));
+    }
+    .auto-box {
+      width: 100%;
+      height: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      background: rgba(5, 9, 18, 0.35);
+      padding: 20px;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 12px;
+    }
+    .auto-stage {
+      font-size: 14px;
+      color: #ffd89b;
+      letter-spacing: 1px;
+    }
+    .auto-title {
+      font-size: 30px;
+      color: #f7f1e6;
+      line-height: 1.3;
+      font-weight: 700;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-content: start;
+    }
+    .chip {
+      font-size: 15px;
+      color: #f4ecd8;
+      border: 1px solid rgba(230, 191, 115, 0.46);
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: rgba(230, 191, 115, 0.14);
+    }
+    .card-detail {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 28px;
+      align-items: center;
+      width: min(1240px, 100%);
+      height: 100%;
+      margin: 0 auto;
+      padding: 0;
+    }
+    .card-detail.detail-image-only {
+      grid-template-columns: 1fr;
+      gap: 0;
+      padding: 0;
+      width: min(1040px, 100%);
+    }
+    .card-detail-image {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+      min-height: 0;
+    }
+    .card-detail-image img {
+      max-height: min(74vh, 820px);
+      max-width: 100%;
+      width: auto;
+      object-fit: contain;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(224, 177, 92, 0.3);
+    }
+    .card-detail.detail-image-only .card-detail-image img {
+      max-height: calc(100vh - 140px);
+      border-radius: 20px;
+    }
+    .card-detail-ph {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 320px;
+      width: 100%;
+      max-width: 520px;
+      padding: 18px;
+      font-size: 20px;
+      line-height: 1.6;
+      color: #9ddfd4;
+      background: linear-gradient(165deg, rgba(24, 34, 64, 0.96), rgba(8, 13, 28, 0.96));
+      border: 1px dashed rgba(92, 196, 178, 0.5);
+      border-radius: 16px;
+    }
+    .card-detail-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 0;
+      padding: 24px;
+      background: rgba(20, 33, 63, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      height: auto;
+      max-height: 76vh;
+      overflow-y: auto;
+      animation: textReveal .35s ease;
+    }
+    .card-detail-text.is-hidden {
+      display: none;
+    }
+    .card-detail-name {
+      font-size: 28px;
+      font-weight: 700;
+      color: #ffd5c5;
+      margin: 0 0 8px;
+    }
+    .card-detail-position {
+      font-size: 16px;
+      color: #fce7a8;
+      letter-spacing: 1px;
+      margin: 0 0 12px;
+    }
+    .card-detail-insight {
+      font-size: 17px;
+      color: #e8e3da;
+      line-height: 1.8;
+      margin: 14px 0 0;
+      padding: 14px 0 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      animation: textReveal .35s ease;
+    }
+    .card-detail-insight.is-hidden {
+      display: none;
+    }
+    .card-detail-reflection {
+      font-size: 16px;
+      color: #f3d9c8;
+      line-height: 1.7;
+      margin: 16px 0 0;
+      padding: 16px 0 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      animation: textReveal .35s ease;
+    }
+    .card-detail-reflection.is-hidden {
+      display: none;
+    }
+    .card-detail-reflection strong {
+      color: #fce7a8;
+      font-weight: 700;
+    }
+    .card-detail-step-hint {
+      font-size: 13px;
+      color: #fce7a8;
+      margin-top: 10px;
+      opacity: 0.9;
+      letter-spacing: 0.3px;
+    }
+    .card-detail-step-hint.is-hidden {
+      display: none;
+    }
+    .case-desc {
+      text-align: center;
+      font-size: 16px;
+      color: #e8e3da;
+      line-height: 1.5;
+      max-width: 85%;
+      background: rgba(20, 33, 63, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 12px 20px;
+      margin-top: 8px;
+      animation: textReveal .35s ease;
+    }
+    .case-question {
+      width: 100%;
+      text-align: center;
+      margin: 0 0 10px;
+      padding: 12px 20px;
+      border-radius: 14px;
+      background: linear-gradient(160deg, rgba(38, 27, 18, 0.78), rgba(18, 13, 10, 0.72));
+      border: 1px solid rgba(230, 191, 115, 0.42);
+      color: #fff0c7;
+      font-size: 21px;
+      line-height: 1.55;
+      animation: textReveal .35s ease;
+      font-family: "Kaiti SC", "STKaiti", serif;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.28);
+    }
+    .case-question .case-question-body {
+      display: block;
+      white-space: pre-wrap;
+    }
+    .case-script-panel {
+      margin-top: 12px;
+      width: 100%;
+      background: rgba(9, 14, 28, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 16px 18px;
+      color: #f1ebe2;
+      font-size: 18px;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      animation: textReveal .42s ease;
+    }
+    .case-desc.is-hidden,
+    .case-script-panel.is-hidden {
+      display: none;
+    }
+
+    .control {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      display: flex;
+      gap: 8px;
+      z-index: 10;
+    }
+    .control button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #0d1428;
+      background: #e5e7eb;
+    }
+
+    .price-hero {
+      font-size: 88px;
+      font-weight: 900;
+      line-height: 1.1;
+      color: #ffd5c5;
+      margin: 0 0 8px;
+    }
+    .price-sub {
+      font-size: 34px;
+      color: #fce7a8;
+      margin: 0;
+    }
+
+    
+    /* Pricing Animations */
+    .price-reveal-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      width: 100%;
+      text-align: center;
+    }
+    .price-kicker {
+      font-size: 40px;
+      color: rgba(255,255,255,0.7);
+      margin-bottom: 20px;
+      letter-spacing: 2px;
+    }
+    .price-main {
+      font-size: 140px;
+      font-weight: 800;
+      color: #f8e3b1;
+      text-shadow: 0 0 60px rgba(248, 227, 177, 0.4), 0 0 20px rgba(248, 227, 177, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .price-symbol {
+      font-size: 70px;
+      margin-right: 15px;
+      color: rgba(248, 227, 177, 0.9);
+      font-weight: 500;
+    }
+    
+    .deposit-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      justify-content: center;
+      padding-top: 10px;
+      padding-bottom: 10px;
+    }
+    
+    .deposit-step {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.5s cubic-bezier(0.3, 1.5, 0.6, 1);
+      text-align: center;
+      margin: 10px 0;
+    }
+    
+    .deposit-step.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    .deposit-tag {
+      font-size: 28px;
+      color: rgba(255,255,255,0.7);
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+    }
+    
+    .deposit-num {
+      font-size: 70px;
+      font-weight: 700;
+      color: #fff;
+    }
+    
+    .deposit-num.highlight {
+      color: #f8e3b1;
+      font-size: 100px;
+      text-shadow: 0 0 40px rgba(248, 227, 177, 0.5), 0 0 10px rgba(248, 227, 177, 0.9);
+      animation: pulsePrice 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      margin-top: 6px;
+    }
+    
+    .deposit-num.strike {
+      text-decoration: line-through;
+      color: #ff6b6b;
+      font-size: 55px;
+    }
+    .deposit-num.strike::after {
+      content: ' (已膨胀抵扣)';
+      font-size: 24px;
+      color: #ff6b6b;
+      text-decoration: none;
+      vertical-align: middle;
+      opacity: 0.8;
+      display: inline-block;
+      margin-left: 15px;
+    }
+    
+    .deposit-arrow {
+      font-size: 32px;
+      margin: 6px 0;
+      color: #f8e3b1;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .deposit-arrow.revealed {
+      opacity: 1;
+    }
+    
+    @keyframes pulsePrice {
+      0%, 100% { text-shadow: 0 0 40px rgba(248, 227, 177, 0.4), 0 0 15px rgba(248, 227, 177, 0.8); transform: scale(1); }
+      50% { text-shadow: 0 0 80px rgba(248, 227, 177, 0.7), 0 0 30px rgba(248, 227, 177, 1); transform: scale(1.04); }
+    }
+    
+    .price-slide .body.single {
+      align-items: center;
+      justify-content: center;
+    }
+  .stage { display: none !important; }
+    .auto-stage { display: none !important; }
+    .stage { display: none !important; }
+    .auto-stage { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="grain"></div>
+  <div class="deck" id="deck"></div>
+
+  <aside class="note-dock" id="noteDock">
+    <h3 class="note-title">讲师视图（按 N 键开关）</h3>
+    <div class="note-sub">讲解提示</div>
+    <p class="note-body" id="noteBody"></p>
+    <div class="note-sub">逐字稿</div>
+    <p class="note-body" id="scriptBody"></p>
+  </aside>
+
+  <div class="control">
+    <button id="prevBtn">上一页</button>
+    <button id="nextBtn">下一页</button>
+  </div>
+
+  <script>
+    const ASSETS = {
+      fixed: {
+        img05_1: 'ppt_assets/theme/IMG-05_STEP1_先看牌位_无底.svg',
+        img05_2: 'ppt_assets/theme/IMG-05_STEP2_再读牌义_无底.svg',
+        img05_3: 'ppt_assets/theme/IMG-05_STEP3_给出建议_无底.svg',
+        img08: 'ppt_assets/IMG-08_消费vs能力对比图.svg',
+        img11: 'ppt_assets/IMG-11_价格锚点图_3980-2980.svg',
+        img12: 'ppt_assets/IMG-12_倒计时与名额进度图.svg',
+        img13: 'ppt_assets/IMG-13_课程权益图标板.svg',
+        img15: 'ppt_assets/IMG-15_CTA收口背景图.svg'
+      },
+      external: {
+        host: 'ppt_assets/external/讲师照片.jpg',
+        a1: 'ppt_assets/external/cards/A1_圣杯六.jpg',
+        a2: 'ppt_assets/external/cards/A2_宝剑二逆位.jpg',
+        a3: 'ppt_assets/external/cards/A3_权杖侍从.jpg',
+        b1: 'ppt_assets/external/cards/B1_星币三.jpg',
+        b2: 'ppt_assets/external/cards/B2_月亮.jpg',
+        b3: 'ppt_assets/external/cards/B3_战车.jpg'
+      },
+      knowledge: {
+        majorFool: 'ppt_assets/external/knowledge/RWS_major_fool.jpg',
+        majorMagician: 'ppt_assets/external/knowledge/RWS_major_magician.jpg',
+        majorLovers: 'ppt_assets/external/knowledge/RWS_major_lovers.jpg',
+        majorWheel: 'ppt_assets/external/knowledge/RWS_major_wheel.jpg',
+        majorDeath: 'ppt_assets/external/knowledge/RWS_Tarot_13_Death.jpg',
+        majorWorld: 'ppt_assets/external/knowledge/RWS_major_world.jpg',
+        minorWandsAce: 'ppt_assets/external/knowledge/RWS_minor_wands_ace.jpg',
+        minorCupsAce: 'ppt_assets/external/knowledge/RWS_minor_cups_ace.jpg',
+        minorSwordsAce: 'ppt_assets/external/knowledge/RWS_minor_swords_ace.jpg',
+        minorPentsAce: 'ppt_assets/external/knowledge/RWS_minor_pents_ace.jpg',
+        courtPage: 'ppt_assets/external/knowledge/RWS_court_page_wands.jpg',
+        courtKnight: 'ppt_assets/external/knowledge/RWS_court_knight_wands.jpg',
+        courtQueen: 'ppt_assets/external/knowledge/Wands13.jpg',
+        courtKing: 'ppt_assets/external/knowledge/RWS_court_king_wands.jpg',
+        systemMarseille: 'ppt_assets/external/knowledge/Wands13.jpg',
+        systemThoth: 'ppt_assets/external/knowledge/Cups01.jpg',
+        refFool: 'ppt_assets/external/knowledge/RWS_Tarot_00_Fool.jpg',
+        refWheel: 'ppt_assets/external/knowledge/RWS_Tarot_10_Wheel_of_Fortune.jpg'
+      }
+    };
+
+    const slides = [
+      {
+        stage: '封面',
+        title: '塔罗牌教学引流公开体验课',
+        coverHero: true,
+        coverAcademy: '塔罗学院',
+        coverTitle: '新手小白<br><span style="display:inline-block; margin-left: 2em;">一节课学会塔罗</span>',
+        coverSubtitle: '<span style="font-family: \'Kaiti SC\', \'STKaiti\', serif; font-size: 1.45em; color: #f8e3b1; letter-spacing: 6px; display: block; margin-bottom: 12px;">塔罗</span><span style="font-size: 0.9em; opacity: 0.85;">塔罗学院院长，塔罗成长陪伴者</span>',
+        coverImage: ASSETS.external.b2,
+        bullets: ['经典韦特通用体系（RWS）', '90分钟公开体验课', '从听懂到会讲的一堂体验课'],
+        image: ASSETS.external.host,
+        ph: '',
+        script: '大家晚上好，我是塔罗学院院长塔罗，也是你们的塔罗成长陪伴者。\n先谢谢你愿意在忙碌里留一点时间给自己。\n今天你不用有压力，不需要一下子懂很多，我会带你一步一步把思路走清楚。\n就算今天你不报名，也可以先带走一套马上能用的读牌方法。\n我们这一场，不讲神秘，只讲你听得懂、用得上的方法。',
+        note: '封面放讲师半身照，建议 3:4，人物占视觉区 65%-75%，视线朝左看标题。图片路径：ppt_assets/external/讲师照片.png。'
+      },
+      {
+        stage: '课程结构',
+        title: '本次课课程结构安排',
+        featureStepReveal: true,
+        featureSubtitle: '沿着这四个核心步骤，带你从零建立塔罗认知',
+        featureCards: [
+          {
+            icon: '01',
+            title: '了解塔罗',
+            lines: ['了解塔罗的发展起源', '为什么塔罗测算会“准”', '建立科学的正确读牌观']
+          },
+          {
+            icon: '02',
+            title: '解析塔罗',
+            lines: ['认识经典韦特体系（RWS）', '掌握牌面核心元素与属性', '底层“看图说话”解牌逻辑']
+          },
+          {
+            icon: '03',
+            title: '案例实战演示',
+            lines: ['两大真实案例深度拆解', '教你认牌与图像联想', '零基础实操推演闭环']
+          },
+          {
+            icon: '04',
+            title: '你怎么成为一名塔罗师',
+            lines: ['新手小白的系统学习路径', '个人成长与专属陪伴计划', '探索塔罗师、博主等多元发展路径']
+          }
+        ],
+        script: '接下来，我们看看今天这节体验课的架构安排。\n我们准备了四个极度凝练的步骤：\n第一部分，带你「了解塔罗」，我们会讲讲塔罗的发展起源，为你解答为什么塔罗测算会这么“准”的运作逻辑，帮你建立科学的正确读牌观。\n第二部分，「解析塔罗」，我会带你认识经典韦特体系，掌握牌面的核心元素与属性，教你怎么用“看图说话”的底层逻辑来解牌。\n第三部分，「案例实战演示」，我会给你深度拆解两大真实案例，教你如何认牌和图像联想，完成零基础开始的解牌推演闭环。\n最后一部分我也想花一点时间告诉你，作为新手小白，「你怎么成为一名塔罗师」，带你了解系统的学习路径和成长计划，探索成为实战塔罗师、塔罗博主等多元化的发展路径。\n这是一堂纯干货的实景课，跟着我的节奏，我们马上开始。'
+      },
+      {
+        stage: '0:00-3:00',
+        title: '开场承诺与三大收获',
+        featureStepReveal: true,
+        featureSubtitle: '',
+        featureCards: [
+          {
+            icon: '✦',
+            title: '课程定位',
+            lines: ['经典韦特体系（RWS）', '90分钟公开体验课', '从听懂到会讲的路径']
+          },
+          {
+            icon: '◆',
+            title: '三大收获',
+            lines: ['判断有依据', '学习非速成', '方法可复制']
+          },
+          {
+            icon: '➤',
+            title: '方法主线',
+            lines: ['先看牌位', '再读牌义', '最后给建议']
+          }
+        ],
+        script: '我们先轻松认识一下彼此，不用紧张。\n第一次系统听塔罗课的同学，评论区打“新”；之前看过牌但越看越纠结的同学，打“卡”；想把塔罗变成长期能力的同学，打“学”。\n我等你们8到10秒。\n好，我看到“新”“卡”“学”都有。\n放心，今天这三类同学我都会照顾到，你只要跟着节奏走就好。',
+        note: '开场先互动打标签，停顿 8-10 秒后复述三类人群并给安全感。'
+      },
+      {
+        stage: '0:00-3:00',
+        title: '塔罗是什么',
+        slideClass: 'image-grid-slide tarot-what-slide',
+        imageGrid: {
+          items: [
+            {
+              src: ASSETS.knowledge.refFool,
+              title: '塔罗是什么？',
+              desc: '塔罗是一套用图像符号来帮助你梳理现状、看清课题、找到行动方向的工具。它不是替你做决定，而是帮你更清楚地理解自己。'
+            }
+          ]
+        },
+        script: '先把塔罗的定义讲清楚：它是一套图像语言工具，用来帮你梳理现状和行动方向，不是神化预测。\n这一页只做认知校准，让学员先建立正确理解。',
+        note: '开场定义页：一张牌面 + 一段解释，不展开体系细节。'
+      },
+      {
+        stage: '3:00-5:00',
+        title: '三大体系代表图：RWS / 马赛 / 托特',
+        knowledge: {
+          variant: 'clean-center',
+          layout: 'grid-3',
+          subtitle: '公开课统一以RWS为主体系，马赛与托特只做认知扩展，防止混搭造成判断口径不一致。',
+          items: [
+            { src: ASSETS.knowledge.refFool, title: 'RWS（韦特）', desc: '教学主体系：符号叙事清晰，适合新手建立流程。' },
+            { src: ASSETS.knowledge.systemMarseille, title: '马赛体系', desc: '历史系代表：图像语汇更古典，讲解依赖传统语境。' },
+            { src: ASSETS.knowledge.systemThoth, title: '托特体系', desc: '神秘学系代表：符号复杂度高，适合进阶研究。' }
+          ],
+          tip: '课堂边界：本场只按RWS判断，其他体系不混读。'
+        },
+        script: '这里先把边界锁死：我们今天用RWS，是为了让新手先把流程学会。马赛和托特你可以知道，但公开课不混读。先统一语言系统，再谈流派扩展，这是提高准确率和可复制性的关键。',
+        note: '体系讲完立刻上图，帮助学员建立“本场只用RWS”的课堂共识。'
+      },
+      {
+        stage: '5:00-10:00',
+        title: '韦特经典体系：78张牌的完整构成',
+        featureStepReveal: true,
+        featureSubtitle: '完整的韦特塔罗由78张牌组成，分为大阿卡纳与小阿卡纳两大系统',
+        featureCards: [
+          {
+            icon: '22',
+            title: '大阿卡纳 (Major Arcana)',
+            lines: ['包含 22 张牌（对应0号愚人 - 21号世界）', '代表人生主线、精神转折、核心课题', '就像是命运大趋势与不可逆的“大环境”']
+          },
+          {
+            icon: '56',
+            title: '小阿卡纳 (Minor Arcana)',
+            lines: ['包含 56 张牌，反映日常人事物细节变化', '包含40张数字牌（火水风土四元素的过程进展）', '同时包含16张宫廷牌（即侍从/骑士/王后/国王4个阶层共16张人物牌）']
+          }
+        ],
+        script: '在正式开始拆解前，我们先来看看这78张牌的“全家福”。\n韦特经典体系一共是由78张牌组成的。这其中，有22张是大阿卡纳，也就是从0号愚人到21号世界，它们通常讲的是人生的主线剧情和精神层面的大转折。\n剩下的56张是小阿卡纳，涵盖了我们日常生活中的各种细节事件。这56张里分成了火、水、风、土四个元素，其中包含了40张数字牌用来描述事情的发展阶段；同时包含了16张宫廷牌，分为侍从、骑士、王后、国王4个阶层，用来对应当事人的人际态度、处理方式和行事特质。\n把78张牌的总体组成框架先放进脑子里，我们再去具体拆解大阿卡纳和小阿卡纳，你就会发现它们分工非常明确了。',
+        note: '在进入大阿卡纳细节前先建立总体的数字框架，点出56张小阿卡纳中包含了宫廷牌这一部分。'
+      },
+      {
+        stage: '13:00-14:30',
+        title: '大阿卡纳图集：主线课题速览',
+        knowledge: {
+          variant: 'major-full',
+          layout: 'grid-6',
+          subtitle: '大阿卡纳用于识别“人生主线课题”。这6张可作为公开课高频示例，讲解时先看角色状态，再看课题转折。',
+          items: [
+            { src: ASSETS.knowledge.majorFool, title: '愚人 The Fool', desc: '关键词：启程、未知、冒险。说明课题刚开始。' },
+            { src: ASSETS.knowledge.majorMagician, title: '魔术师 The Magician', desc: '关键词：资源整合、主动创造。说明可把想法落地。' },
+            { src: ASSETS.knowledge.majorLovers, title: '恋人 The Lovers', desc: '关键词：选择、关系、价值一致性。说明核心抉择出现。' },
+            { src: ASSETS.knowledge.majorWheel, title: '命运之轮 Wheel', desc: '关键词：周期变化、时机转动。说明局面进入新阶段。' },
+            { src: ASSETS.knowledge.majorDeath, title: '死神 Death', desc: '关键词：结束、转化、重启。说明旧模式必须更新。' },
+            { src: ASSETS.knowledge.majorWorld, title: '世界 The World', desc: '关键词：整合、完成、升级。说明阶段性闭环完成。' }
+          ],
+          tip: '讲解口令：先定义主线，再定位转折，最后给行动建议。'
+        },
+        script: '这一页我们快速过6张大阿卡纳代表牌。你讲解时不要背百科，抓“主线课题”就够了：愚人是起点，魔术师是资源调动，恋人是价值选择，命运之轮是周期变化，死神是转化重启，世界是整合完成。出现大牌时，提醒学员这不是日常小波动，而是人生主线在推动。',
+        note: '讲完大阿卡纳定义后立刻看图，强化“主线课题”记忆。'
+      },
+      {
+        stage: '10:00-13:00',
+        title: '大阿卡纳：主角剧本',
+        table: {
+          kicker: '大阿卡纳的根基',
+          kickerWide: true,
+          subtitle: '22张大阿卡纳讲的是人生主线、关键课题、成长转折和整合。',
+          headers: ['维度', '对应内容', '核心意义', '讲解时怎么说'],
+          gridClass: 'table-slide-grid-4',
+          rows: [
+            ['大阿卡纳', '愚人到世界 22张', '人生主线、关键课题', '这是“人生大剧情”，不是日常碎片。'],
+            ['读牌重点', '人物、场景、选择、代价', '看课题与转折', '先看它在讲哪一段人生。'],
+            ['适用场景', '选择、重启、失去、整合', '关键节点与命运感', '出现大牌，通常说明问题上升到主线层面。']
+          ],
+          footer: { left: '先看主线，再看课题', right: '22张 = 人生主角剧本' }
+        },
+        script: '首先，22张大阿卡纳，是你的人生“主角剧本”。\n这22张像一部英雄电影的22个关键分镜。从愚人出发，到世界完成，走的是一个人从懵懂到成熟的成长旅程。\n你可以把它理解成：每一张都在讲一个灵魂课题。有的是选择，有的是代价，有的是重启，有的是整合。\n所以大阿卡纳不是在讲“今天中午吃什么”，它讲的是人生阶段、关键转折和核心课题。\n大牌演“大片”，小牌演“短剧”，这就是我们后面要区分的第一层。',
+        note: '先把大阿卡纳定义成“主线”，再过渡到小阿卡纳的生活细节。'
+      },
+      {
+        stage: '16:00-17:30',
+        title: '小阿卡纳图集：四元素一眼分辨',
+        knowledge: {
+          variant: 'clean-center',
+          layout: 'grid-4',
+          subtitle: '小阿卡纳先认元素再谈细节。公开课用四张Ace做“元素母题”，最快建立学员判断框架。',
+          items: [
+            { src: ASSETS.knowledge.minorWandsAce, title: '权杖王牌 Ace of Wands', desc: '火元素：行动启动、热情点火、意志推进。' },
+            { src: ASSETS.knowledge.minorCupsAce, title: '圣杯王牌 Ace of Cups', desc: '水元素：情感流动、关系感受、内在共鸣。' },
+            { src: ASSETS.knowledge.minorSwordsAce, title: '宝剑王牌 Ace of Swords', desc: '风元素：思维清晰、决策判断、沟通切入。' },
+            { src: ASSETS.knowledge.minorPentsAce, title: '星币王牌 Ace of Pentacles', desc: '土元素：现实落地、资源积累、长期稳定。' }
+          ],
+          tip: '讲解口令：火行动、水感受、风思维、土现实。'
+        },
+        script: '这页只做一件事：让学员形成四元素条件反射。看到权杖先问行动，看到圣杯先问感受，看到宝剑先问思维，看到星币先问现实。这样后面遇到数字牌或宫廷牌，学员就不会迷路。',
+        note: '讲完四元素立刻看四张Ace，帮助学员完成元素映射。'
+      },
+      {
+        stage: '13:00-16:00',
+        title: '小阿卡纳的根基：四元素体系',
+        table: {
+          kicker: '小阿卡纳的根基',
+          kickerWide: true,
+          subtitle: '56张小阿卡纳都能回到四元素：火、水、风、土。',
+          headers: ['四元素', '对应牌组', '核心能量', '对应领域'],
+          gridClass: 'table-slide-grid-4',
+          rows: [
+            ['火元素 | Fire', '权杖 Wands', '主动、创造、行动、热情', '事业目标、行动力、个人意志、创造力'],
+            ['水元素 | Water', '圣杯 Cups', '被动、感受、情绪、共情', '情感关系、情绪状态、直觉、内心世界'],
+            ['风元素 | Air', '宝剑 Swords', '理性、思维、沟通、冲突', '决策规划、沟通表达、心智成长、冲突重构'],
+            ['土元素 | Earth', '星币 Pentacles', '落地、物质、稳定、积累', '金钱物质、工作事业、身体健康、现实安全感']
+          ],
+          footer: { left: '四元素是底层系统', right: '所有小牌都回到这 4 类' }
+        },
+        script: '然后，56张小阿卡纳，是你的日常“生活碎片”。\n这56张分成四组：权杖（火，行动）、圣杯（水，情感）、宝剑（风，思考）、星币（土，物质）。\n你不用一开始背很多词，先记住这四条线：火看行动，水看感受，风看思维，土看现实。\n当学员问你“这张牌大概在讲什么”，你先回到元素，就已经判断到一大半了。\n所以小阿卡纳的第一层，不是背牌义，而是先认元素。',
+        note: '这一页要让学员先把四元素和四套牌组建立一一对应。'
+      },
+      {
+        stage: '16:00-19:00',
+        title: '小阿卡纳的一体两面：数字牌',
+        table: {
+          kicker: '数字牌 Pip Cards',
+          subtitle: '四元素的“事件 / 发展层面”，对应元素能量从诞生到完结的完整生命周期。',
+          headers: ['牌号', '罗马数字', '核心通用含义', '讲解关键词'],
+          gridClass: 'table-slide-grid-4',
+          rows: [
+            ['1号 | Ace', 'I', '元素纯粹本源、全新机会、核心潜力、新的开始', '起点、种子、点火'],
+            ['2号 | Two', 'II', '元素平衡与互动、二元对立、选择、合作、双向拉扯', '平衡、连接、关系'],
+            ['3号 | Three', 'III', '元素初步成果、扩张、表达、合作落地、小范围丰收', '产出、合作、展开'],
+            ['4号 | Four', 'IV', '元素稳定与固化、秩序、边界、安全感、短暂暂停', '稳定、边界、停驻'],
+            ['5号 | Five', 'V', '元素冲突与失衡、挑战、竞争、损失、焦虑、内在拉扯', '冲突、挑战、紧张'],
+            ['6号 | Six', 'VI', '元素调和与疗愈、妥协、顺利、馈赠、情绪修复、平稳过渡', '修复、和解、流动'],
+            ['7号 | Seven', 'VII', '元素坚持与试探、反思、掌控、内省、规划、应对挑战', '坚持、试探、观察'],
+            ['8号 | Eight', 'VIII', '元素行动与调整、精进、流动、重塑、快速推进、方向修正', '调整、推进、修正'],
+            ['9号 | Nine', 'IX', '元素积累与临界点、接近圆满、成果落地、隐性焦虑、最后的蓄力', '蓄力、临界、收尾'],
+            ['10号 | Ten', 'X', '元素周期完结、极致状态、结果落地、转化与新生、新一轮循环起点', '完成、转化、重启']
+          ],
+          footer: { left: '数字牌讲过程', right: '从起点到完结的完整生命周期' }
+        },
+        script: '接下来是数字牌，也就是 Ace 到 Ten。\n这一页你不要把它当成死记硬背，而是把它看成“元素能量怎么一步步走完一个过程”。\n我们按表格从上到下看：\n第一，Ace 是起点，它讲的是元素刚刚被点亮，像种子、灵感、机会、第一步。\n第二，Two 是互动，讲平衡、连接、选择、合作，说明这个能量开始和外界发生关系。\n第三，Three 是成果，讲表达、扩张、合作落地，能看到一小段进展。\n第四，Four 是稳定，讲边界、秩序、安全感，说明能量开始收拢、固定。\n第五，Five 是冲突，讲挑战、失衡、竞争、焦虑，说明这个过程碰到了阻力。\n第六，Six 是修复，讲调和、妥协、疗愈、过渡，说明能量开始往回找平衡。\n第七，Seven 是坚持，讲试探、反思、规划、掌控，说明你开始在观察和选择策略。\n第八，Eight 是推进，讲行动、调整、流动、修正，说明事情开始往前跑。\n第九，Nine 是临界点，讲积累、接近圆满、最后蓄力，说明快到结果了，但还差一点收尾。\n第十，Ten 是完成，讲周期完结、结果落地、转化与新生，说明这一轮已经走完，要进入下一轮。\n所以数字牌真正讲的是“过程”，不是单纯的数字。你只要知道 1 到 10 的发展逻辑，再去看权杖、圣杯、宝剑、星币，就会发现同一个元素在不同阶段会完全变样。\n这就是为什么学会数字牌以后，小阿卡纳就不再是散点词，而是一条完整的发展曲线。',
+        note: '数字牌重点不是背单词，而是看发展阶段：起点到终点。'
+      },
+      {
+        stage: '22:00-23:30',
+        title: '宫廷牌图集：人物成熟度阶梯',
+        knowledge: {
+          variant: 'clean-center',
+          layout: 'grid-4',
+          subtitle: '宫廷牌可讲为“同一元素在不同成熟阶段的行为方式”。本页用权杖组示例，讲清人物成长路径。',
+          items: [
+            { src: ASSETS.knowledge.courtPage, title: '侍从 Page', desc: '阶段：初学试探。状态：好奇、信息收集、准备开始。' },
+            { src: ASSETS.knowledge.courtKnight, title: '骑士 Knight', desc: '阶段：执行冲锋。状态：快速推进、行动导向、目标拉满。' },
+            { src: ASSETS.knowledge.courtQueen, title: '王后 Queen', desc: '阶段：内化滋养。状态：稳定承载、共情整合、柔性掌控。' },
+            { src: ASSETS.knowledge.courtKing, title: '国王 King', desc: '阶段：统筹掌控。状态：规则制定、全局判断、结果负责。' }
+          ],
+          tip: '讲解口令：侍从先学，骑士先冲，王后先稳，国王统筹。'
+        },
+        script: '宫廷牌最容易讲散，所以你要把它讲成“成熟度阶梯”。侍从是刚上手，骑士是执行期，王后是内化稳定，国王是全局掌控。这样学员遇到宫廷牌，不会只看身份，而是能判断这个人当下用什么方式处理问题。',
+        note: '宫廷定义讲完立刻上图，建立“人物成熟度”直观映射。'
+      },
+      {
+        stage: '19:00-22:00',
+        title: '小阿卡纳的一体两面：宫廷牌',
+        table: {
+          kicker: '宫廷牌 Court Cards',
+          subtitle: '四元素的“人物 / 能量层面”，对应元素能量从萌芽到掌控的完整成熟过程。',
+          headers: ['人物', '核心阶段', '核心通用含义', '对应特质'],
+          gridClass: 'table-slide-grid-4',
+          rows: [
+            ['侍从 | Page', '元素的初级阶段', '好奇、学习、试探、传递消息、潜力萌芽', '风象'],
+            ['骑士 | Knight', '元素的行动阶段', '践行、冲锋、热情、强行动力、目标导向', '火象'],
+            ['王后 | Queen', '元素的内化阶段', '包容、滋养、共情、成熟的内在力量', '水象'],
+            ['国王 | King', '元素的终极阶段', '权威、稳定、理性、规则、全局掌控', '土象']
+          ],
+          footer: { left: '宫廷牌讲人物状态', right: '从萌芽到掌控的成熟过程' }
+        },
+        script: '再加上宫廷牌这组“角色卡”，你就会看到同一个元素是怎么从“刚开始”走到“成熟掌控”的。\n这页也不要只看名字，要看“人物阶段”。\n我们按表格来讲：侍从是初级阶段，重点是好奇、学习、试探、传递消息，所以它像一个刚接触这个元素的人。\n骑士是行动阶段，重点是践行、冲锋、热情、强行动力，说明这个能量已经开始往外跑。\n王后是内化阶段，重点是包容、滋养、共情、成熟的内在力量，说明这个元素已经被放进内心，能稳定地影响别人和环境。\n国王是终极阶段，重点是权威、稳定、理性、规则、全局掌控，说明这个元素已经成熟到可以定规则、管全局。\n所以宫廷牌不是单纯的人名，它是在讲：这个人现在以什么状态、什么气场、什么处理问题的方式出现。\n讲宫廷牌的时候，先看他像谁，再看他在干什么，最后再看他掌控到哪一步。\n如果学员还是容易混，你就记一句：侍从像“刚开始学”，骑士像“开始冲”，王后像“已经会照顾”，国王像“已经能统筹”。',
+        note: '宫廷牌要讲成“人物状态”，不要只讲职业或身份。'
+      },
+      {
+        stage: '20:00-30:00',
+        title: '核心方法：三步读牌法',
+        methodFlow: true,
+        bullets: ['先看牌位', '再读牌义', '最后给建议'],
+        methodSteps: [
+          { src: ASSETS.fixed.img05_1, label: 'STEP 1 先看牌位' },
+          { src: ASSETS.fixed.img05_2, label: 'STEP 2 再读牌义' },
+          { src: ASSETS.fixed.img05_3, label: 'STEP 3 给出建议' }
+        ],
+        ph: '',
+        script: '三步法就像读牌导航系统：牌位是定位点，牌义是路况，建议是终点。\n先看牌位：建议位讲行动，阻碍位讲卡点，过去位讲来源。\n再读牌义：看图像、元素、数字，把线索翻译成人话。\n最后给建议：不是“你要调整”，而是“这周先做哪一件小事”。\n答案是一次性的，流程是可复制的。\n先牌位、后牌义、再建议。',
+        note: '这页收口必须重复口诀：先牌位、后牌义、再建议。'
+      },
+      {
+        stage: '30:00-35:00',
+        title: '案例A：三张牌逐张讲解',
+        drawOnly: true,
+        bullets: [],
+        caseDesc: '我和对象这段感情的状态是怎样的？我需要注意哪些问题？',
+        image: '',
+        ph: '',
+        imgGuide: '放图路径：\nppt_assets/external/cards/A1_圣杯六.jpg\nppt_assets/external/cards/A2_宝剑二逆位.jpg\nppt_assets/external/cards/A3_权杖侍从.jpg',
+        cards: [
+          { src: ASSETS.external.a1, label: '过去位 圣杯六', ph: '请放牌面图 A1 圣杯六' },
+          { src: ASSETS.external.a2, label: '现在位 宝剑二逆位', ph: '请放牌面图 A2 宝剑二逆位', reversed: true },
+          { src: ASSETS.external.a3, label: '建议位 权杖侍从', ph: '请放牌面图 A3 权杖侍从' }
+        ],
+        script: '案例A我们按先拆后拼来讲，并且把上节知识直接用起来。\n先判断类别：圣杯六和宝剑二逆位是小阿卡纳数字牌，权杖侍从是小阿卡纳宫廷牌。\n圣杯六在过去位，圣杯是情感线，数字6是修复回流，说明旧情绪仍在影响你。\n宝剑二逆位在现在位，宝剑是思维沟通，数字2是互动拉扯，表示僵局在松动但还怕做错。\n权杖侍从在建议位，权杖讲行动，侍从讲先试先启动，所以关键是先发一条真诚、清楚、不试探的消息。\n这组牌的核心是：你不是不想幸福，你是在用旧经验保护自己；破局从一个小动作开始。',
+        note: '右侧三卡位固定 A1/A2/A3，三张图等尺寸且底边对齐；讲到哪张按 1/2/3 聚焦。'
+      },
+      {
+        stage: '30:00-35:00',
+        title: '案例A详解：圣杯六',
+        bullets: [],
+        imgGuide: '放图路径：\nppt_assets/external/cards/A1_圣杯六.jpg',
+        cardDetail: {
+          name: '圣杯六',
+          position: '过去位',
+          insight: '♡ 你还在和过去那段关系对话\n先看画面：有人把花杯递给另一个人，后面像熟悉的旧家园，整体很温柔、很安全。这个画面告诉我们，你现在处理关系时，心里仍在和过去互动。放在过去位时，重点不是回忆本身，而是回忆正在影响当下决定。你不是不想开始新关系，而是旧情绪还没真正收尾。',
+          reflection: '画面联想：一个人把花杯递给另一个人、身后还有旧日家园的场景、整体氛围温柔却停在过去。<br/>这张牌提醒我们：你在回忆里很安全，但关系要往前，得先和过去做个告别。',
+          image: ASSETS.external.a1,
+          ph: '请放牌面图 A1 圣杯六'
+        },
+        script: '看到圣杯六，先看画面：有人把花杯递给另一个人，背景像旧日家园，氛围温柔却停在过去。\n再承接上文：这是小阿卡纳的圣杯组，主情感；数字6是修复和回流，所以它更像旧情绪回头。\n所以它在过去位会提醒我们：你在回忆里很安全，但关系要往前，得先和过去做个告别。',
+        note: '单牌详解顺序：先画面，再牌位，再结论。'
+      },
+      {
+        stage: '30:00-35:00',
+        title: '案例A详解：宝剑二逆位',
+        bullets: [],
+        imgGuide: '放图路径：\nppt_assets/external/cards/A2_宝剑二逆位.jpg',
+        cardDetail: {
+          name: '宝剑二逆位',
+          position: '现在位',
+          insight: '⚔ 你已经想往前走，但还在犹豫\n先看画面：人物蒙着眼，双臂交叉抱着两把剑，身体是明显的防御姿态，身后是水面和月光。这个组合很像“我先不看、也先不选”。放在现在位时，表示你已经意识到该改变，但还在用防御保护自己。表面是等时机，实质是怕做错决定。',
+          reflection: '画面联想：人物蒙着眼、双手交叉抱着两把剑，背后是水面和远处月光。<br/>这不是外界拦你，而是你还没愿意看清内心真正的选择。',
+          image: ASSETS.external.a2,
+          reversed: true,
+          ph: '请放牌面图 A2 宝剑二逆位'
+        },
+        script: '看到宝剑二逆位，先看画面：人物蒙眼、双剑交叉，防御姿态很强，后面是水和月光。\n再承接上文：这是小阿卡纳的宝剑组，主思维与沟通；数字2本是互动拉扯，逆位表示僵局开始裂开。\n这说明不是外界在卡你，而是你还没愿意看清自己真正想选哪条路。',
+        note: '强调“阻碍在内心，不在外界”。'
+      },
+      {
+        stage: '30:00-35:00',
+        title: '案例A详解：权杖侍从',
+        bullets: [],
+        imgGuide: '放图路径：\nppt_assets/external/cards/A3_权杖侍从.jpg',
+        cardDetail: {
+          name: '权杖侍从',
+          position: '建议位',
+          insight: '🔥 先发一条真诚、清楚、不试探的消息\n先看画面：年轻人直立握杖、目光向前、站姿像“准备出发”。这不是犹豫牌，是启动牌。放在建议位时，重点就是先行动，不再反复试探。你要做的不是把所有结果想完，而是先发出一次清楚表达，让关系从停滞进入流动。',
+          reflection: '画面联想：年轻人直立握着权杖，身体朝前，背景是开阔地带，像刚准备出发。<br/>这就是行动信号：先开口、先表达、先迈出第一步。',
+          image: ASSETS.external.a3,
+          ph: '请放牌面图 A3 权杖侍从'
+        },
+        script: '看到权杖侍从，先看画面：年轻人手握权杖站得很直、视线向前、像要启程。\n再承接上文：权杖是行动线，而侍从是宫廷牌里的起步角色，关键词是先试、先学、先启动。\n这张牌在说：别再试探，先真诚表达，破局从第一步开始。',
+        note: '此页收口一定落到“先行动”。'
+      },
+      {
+        stage: '30:00-35:00',
+        title: '案例A完整解读',
+        bullets: [],
+        caseDesc: '我和对象这段感情的状态是怎样的？我需要注意哪些问题？',
+        image: '',
+        ph: '',
+        imgGuide: '放图路径：\nppt_assets/external/cards/A1_圣杯六.jpg\nppt_assets/external/cards/A2_宝剑二逆位.jpg\nppt_assets/external/cards/A3_权杖侍从.jpg',
+        cards: [
+          { src: ASSETS.external.a1, label: '过去位 圣杯六', ph: '请放牌面图 A1 圣杯六' },
+          { src: ASSETS.external.a2, label: '现在位 宝剑二逆位', ph: '请放牌面图 A2 宝剑二逆位', reversed: true },
+          { src: ASSETS.external.a3, label: '建议位 权杖侍从', ph: '请放牌面图 A3 权杖侍从' }
+        ],
+        caseScript: '先看整组画面：左边圣杯六是“回忆里的温柔”，中间宝剑二逆位是“蒙眼防御的纠结”，右边权杖侍从是“抬头向前的启动”。\n\n这三张连起来在讲同一个逻辑：你不是不想开始，而是旧关系的情绪还在影响现在的判断。过去位提醒你看见旧牵引，现在位提醒你停止自我防御，建议位要求你用一个清楚动作打破停滞。\n\n所以完整结论是：别再等完美时机，先发出一次真诚、明确、不试探的表达。关系的转机，不是想出来的，是迈出来的。',
+        script: '先看整组画面：左边圣杯六是“回忆里的温柔”，中间宝剑二逆位是“蒙眼防御的纠结”，右边权杖侍从是“抬头向前的启动”。\n\n再用上节框架收束：前两张是小阿卡纳数字牌，分别落在情感线和思维线；最后一张是宫廷牌侍从，落到行动起步。\n这三张连起来在讲同一个逻辑：你不是不想开始，而是旧关系的情绪还在影响现在的判断。过去位提醒你看见旧牵引，现在位提醒你停止自我防御，建议位要求你用一个清楚动作打破停滞。\n\n所以完整结论是：别再等完美时机，先发出一次真诚、明确、不试探的表达。关系的转机，不是想出来的，是迈出来的。',
+        note: '讲解顺序：先左中右看画面，再按过去位-现在位-建议位收束到行动结论。'
+      },
+      {
+        stage: '35:00-40:00',
+        title: '案例B：三张牌逐张讲解',
+        drawOnly: true,
+        bullets: [],
+        caseDesc: '我现在的事业阻碍在哪里？我接下来可以调整的方向是什么？',
+        image: '',
+        ph: '',
+        imgGuide: '放图路径：\nppt_assets/external/cards/B1_星币三.jpg\nppt_assets/external/cards/B2_月亮.jpg\nppt_assets/external/cards/B3_战车.jpg',
+        cards: [
+          { src: ASSETS.external.b1, label: '机会位 星币三', ph: '请放牌面图 B1 星币三' },
+          { src: ASSETS.external.b2, label: '阻碍位 月亮', ph: '请放牌面图 B2 月亮' },
+          { src: ASSETS.external.b3, label: '行动位 战车', ph: '请放牌面图 B3 战车' }
+        ],
+        script: '案例B也按先拆后拼，并把类别判断带进来。\n先判断类别：星币三是小阿卡纳数字牌，月亮和战车是大阿卡纳主线牌。\n星币三在机会位，星币主现实落地，数字3是成果显化，所以机会来自可见成果。\n月亮在阻碍位，作为大牌它讲主线课题：你被不确定感和投射牵着走。\n战车在行动位，作为大牌它讲主线推进：收束方向、控制节奏、持续前进。\n这组牌的核心是：你不是没有路，而是被雾困住了；把方向盘抓回手里，路会慢慢亮起来。',
+        note: '右侧三卡位固定 B1/B2/B3，讲到哪张按 1/2/3 聚焦。'
+      },
+      {
+        stage: '35:00-40:00',
+        title: '案例B详解：星币三',
+        bullets: [],
+        imgGuide: '放图路径：\nppt_assets/external/cards/B1_星币三.jpg',
+        cardDetail: {
+          name: '星币三',
+          position: '机会位',
+          insight: '💰 需要一件看得见的成果\n先看画面：工匠在现场动手，旁边两个人拿着图纸讨论，三方围着同一个项目协作。这个画面强调“技能+合作+落地”。放在机会位时，意思不是去等机会，而是先做出一个可展示的成果。只要有作品，机会就会被你吸引过来。',
+          reflection: '画面联想：工匠在现场动手，旁边有人拿着图纸一起讨论，三个人围着同一件事。<br/>这张牌告诉我们：机会在协作和落地里，先做出一个看得见的成果。',
+          image: ASSETS.external.b1,
+          ph: '请放牌面图 B1 星币三'
+        },
+        script: '看到星币三，先看画面：有人在现场施工、有人拿图纸沟通、团队一起把事做成。\n再承接上文：这是小阿卡纳星币组，主现实与资源；数字3是初步成果显化。\n重点不是空想，而是先做出一个看得见的成果。',
+        note: '强化“机会=可见成果”。'
+      },
+      {
+        stage: '35:00-40:00',
+        title: '案例B详解：月亮',
+        bullets: [],
+        imgGuide: '放图路径：\nppt_assets/external/cards/B2_月亮.jpg',
+        cardDetail: {
+          name: '月亮',
+          position: '阻碍位',
+          insight: '🌙 不确定感和情绪噪音\n先看画面：月光下狗与狼对吠，水里有生物往岸上爬，中间道路延伸到远处却被夜色包住。整张牌都在传递“看不清但情绪很强”。放在阻碍位时，说明真正卡住你的不是现实资源，而是被想象放大的不确定感。',
+          reflection: '画面联想：月光下有狗与狼对吠，水里有生物往岸上爬，中间一条路通向远方。<br/>这张牌的迷雾感很强，说明你被情绪和想象放大了不确定。',
+          image: ASSETS.external.b2,
+          ph: '请放牌面图 B2 月亮'
+        },
+        script: '看到月亮，先看画面：月下狗狼对吠、水中生物上岸、远方道路被夜色笼罩。\n再承接上文：这是大阿卡纳，要读主线课题，月亮对应的就是不确定与投射。\n它指向的不是现实路断了，而是内心被不确定感包住了。',
+        note: '这页避免讲玄，重点是“情绪噪音”。'
+      },
+      {
+        stage: '35:00-40:00',
+        title: '案例B详解：战车',
+        bullets: [],
+        imgGuide: '放图路径：\nppt_assets/external/cards/B3_战车.jpg',
+        cardDetail: {
+          name: '战车',
+          position: '行动位',
+          insight: '🏃 把大目标拆成本周三件小事\n先看画面：驾车者稳坐中央、黑白双兽并行拉车、车体向前推进感很强。关键不是“想”，而是“驾驭并前进”。放在行动位时，意思很明确：把方向盘拿回自己手里，把大目标拆成可执行的小动作，用连续行动重建掌控感。',
+          reflection: '画面联想：驾车者坐在战车中央，前方黑白双兽拉车，姿态稳、方向明确。<br/>这张牌就是把方向盘拿回手里，从被动等待切换到主动前进。',
+          image: ASSETS.external.b3,
+          ph: '请放牌面图 B3 战车'
+        },
+        script: '看到战车，先看画面：驾车者居中掌控、黑白双兽并行向前、整张牌有明确推进感。\n再承接上文：这也是大阿卡纳，主线任务是收回分散力量，统一方向持续推进。\n这是从被动等待到主动前进的时刻。',
+        note: '收口给行动法：拆小目标，立刻执行。'
+          },
+          {
+              stage: '35:00-40:00',
+              title: '案例B完整解读',
+              bullets: [],
+              caseDesc: '我现在的事业阻碍在哪里？我接下来可以调整的方向是什么？',
+              image: '',
+              ph: '',
+              imgGuide: '放图路径：\nppt_assets/external/cards/B1_星币三.jpg\nppt_assets/external/cards/B2_月亮.jpg\nppt_assets/external/cards/B3_战车.jpg',
+              cards: [
+                  { src: ASSETS.external.b1, label: '机会位 星币三', ph: '请放牌面图 B1 星币三' },
+                  { src: ASSETS.external.b2, label: '阻碍位 月亮', ph: '请放牌面图 B2 月亮' },
+                  { src: ASSETS.external.b3, label: '行动位 战车', ph: '请放牌面图 B3 战车' }
+              ],
+              caseScript: '先看整组画面：星币三是“现场协作与施工”，月亮是“夜路与不确定”，战车是“居中掌控并向前推进”。\n\n这三张放在一起很清楚：机会并不缺，缺的是先产出一个看得见的成果；真正的阻碍也不是外界，而是被不确定感放大的内耗。\n\n行动位给到的答案非常直接：把大目标拆成这周三件小事，马上执行。你每完成一个小动作，掌控感就会回来一点，路也会亮一点。',
+              script: '先看整组画面：星币三是“现场协作与施工”，月亮是“夜路与不确定”，战车是“居中掌控并向前推进”。\n\n再用上节框架收束：一张小牌讲现实成果，两张大牌讲主线课题与主线行动，所以它不是碎片建议，而是一条完整推进链。\n这三张放在一起很清楚：机会并不缺，缺的是先产出一个看得见的成果；真正的阻碍也不是外界，而是被不确定感放大的内耗。\n\n行动位给到的答案非常直接：把大目标拆成这周三件小事，马上执行。你每完成一个小动作，掌控感就会回来一点，路也会亮一点。',
+              note: '讲解顺序：先讲机会位可落地，再讲阻碍位是情绪噪音，最后用行动位给出本周可执行方案。'
+      },
+      {
+        stage: '40:00-50:00',
+        title: '为什么要系统学塔罗？',
+        subtitle: '消费答案 vs 掌握能力',
+        chatSequence: [
+          { align: 'left', text: '遇到人生卡点、焦虑迷茫，第一反应是不是找大师花钱“买答案”？' },
+          { align: 'right', text: '可是买来的答案，只能提供短期的“情绪止痛药”。' },
+          { align: 'left', text: '问题解决了，下次遇到新迷茫依然会焦虑，继续向外求。' }
+        ],
+        finalText: '反复看牌，其实就是反复在花钱买答案。<br><span style="color:#f8e3b1">而系统学习塔罗，是建立你自己向内求的「独立判断能力」。</span>',
+        script: '我想问大家一个现实问题：遇到迷茫焦虑，你是不是到处花钱找大师单次看牌，去“买一个答案”？\n但扎心的真相是：买来的答案只能给你短期止痛药。这其实就是反复在花钱买答案。\n而系统学习塔罗，才是建立你自己向内求的「独立判断能力」。',
+        note: '本页气泡依次出现，配合讲师抛出问题和扎心真相，最后揭示系统学习的价值。'
+      },
+      {
+        stage: '50:00-60:00',
+        title: '同行者核心优势与福利总览',
+        premium: true,
+        featureStepReveal: true,
+        featureSubtitle: '实战打底 × 陪伴服务 × 专属实物 × 顶尖圈层',
+        featureCards: [
+          {
+            icon: '📚',
+            title: '实战派教学与口碑背书',
+            desc: '告别神棍式死记硬背的“结构化读牌法”。每年仅招 50 名核心学员严控质量，培养出多位知名塔罗大博主。'
+          },
+          {
+            icon: '🎁',
+            title: '全套高颜值实物学习工具',
+            desc: '全套实物包邮寄送：经典大师版韦特塔罗牌、专属丝绒开阵桌布、高级防磁牌袋等。'
+          },
+          {
+            icon: '🤝',
+            title: '全程覆盖的私教高频带练',
+            desc: '拒绝“卖完即走”。专属班主任语音指导纠音，扫除开口障碍，拆解疑难案例积累真实经验。'
+          },
+          {
+            icon: '💰',
+            title: '进阶副业接单变现指导',
+            desc: '价值远超学费！手把手带你打造朋友圈人设、传授引流获客SOP和数字IP打造方案。'
+          }
+        ],
+        script: '为什么要作为同行者在我们这里学？首先，我们有讲求实战的教学，每年只招收50名核心学员，培养带出了多位几十万粉丝的大博主，比如一星疗愈、星忆等，这是核心基础。其次是大家最关心的三项巨额报名福利：第一，全套绝美实体塔罗牌免费寄送... 第二，最具价值的学习期全覆盖1对1专属私教语音带练... 第三，最值钱的副业圈层和朋友圈引流变现指导。零起步的新手宝妈晓雅，就是在我们的语聊陪跑下完成了职业蜕变。',
+        note: '按空格依次揭晓优势与福利。重点带出实战经验、陪伴服务以及三大福利；宝妈晓雅为口头案例铺垫。'
+      },
+      {
+        stage: '60:00-70:00',
+        title: '什么样的学习模式和计划？',
+        featureStepReveal: true,
+        featureSubtitle: '理论打底 + 实战拆解 + 高频带练',
+        featureCards: [
+          {
+            icon: '📖',
+            title: '第一阶段：把书读薄',
+            desc: '用最人话、直观的干货教给你，帮你建立一套一辈子忘不掉的读牌逻辑。'
+          },
+          {
+            icon: '⚔️',
+            title: '第二阶段：实战带练',
+            desc: '每周实际牌阵丢给你，专属班主任强制你开口去解。你练，我们给你改。'
+          },
+          {
+            icon: '🤝',
+            title: '第三阶段：同行者陪跑',
+            desc: '全方位答疑与引流赋能，想要变现的“同行者”，我们手把手赋能文案SOP。'
+          }
+        ],
+        script: '这就是我们要教给你的三位一体教学模式。',
+        note: '本页为核心交付物展示，让学员确信能够学出来。'
+      },
+      {
+        stage: '75:00-80:00',
+        title: '核心课程安排',
+        image: 'ppt_assets/af3aa5de4362e0d9ad5294a2c5c14478.jpg',
+        centerVisual: true,
+        script: '这是我们极其扎实的学习计划时间表，大家可以看一下我们的上大课与陪跑节奏...',
+        note: '✅ 已嵌入课程安排表大图，且适配居中排版。'
+      },
+      {
+        stage: '80:00-85:00',
+        title: '同行者计划：价值远超想象',
+        priceOnly: true,
+        priceKicker: '总价值过万 / 塔罗学院官方指导原价',
+        priceValue: ' 3980',
+        script: '大家去外面比一比冷冰冰的录播课，随便都要四五千。而我们包含长周期带练陪伴的完整闭环，价值过万！现在塔罗学院官方指导原价：3980元！',
+        note: '数字自动展现，无需图片。'
+      },
+      {
+        stage: '85:00-90:00',
+        title: '限时抢位：定金百元狂欢',
+        depositSteps: [
+          { tag: '抢最后的定金名额', val: '¥ 100', highlight: false },
+          { tag: '限时 100 膨胀抵扣 1000', val: '¥ 1000', highlight: false, strike: true },
+          { tag: '今日限定到手底价', val: '¥ 2980', highlight: true }
+        ],
+        script: '但大家都别抢这3980！只有现在，我给大家放5个超级福利定金名额！抢到100元定金，立刻膨胀抵付1000！也就是说，用全网历史底价的2980拿下整套“同行者计划”！拼手速！',
+        note: '按空格依次展现【100元定金】->【膨胀抵扣1000】->【到手价2980】发光特效， 配合倒数321放出购买链接。无需图片。'
+      },
+      {
+        stage: '结束',
+        coverHero: true,
+        coverTitle: '欢迎加入塔罗学院',
+        coverSubtitle: '期待与你一路同行',
+        coverAcademy: '塔罗学院',
+        image: ASSETS.fixed.img2 || 'assets/external/host.jpg',
+        coverImage: ASSETS.external.b1 || 'assets/external/bg.jpg',
+        script: '今天的公开课就到这里，感谢大家的陪伴与聆听！如果您想加入我们，请现在私信我，发送【同行者】三个字。名额招满即止。我们在内部辅导群里等你！',
+        note: '大屏幕长停留在本页。伴随升高的背景音乐，直播正式结束。'
+      }
+    ];
+
+    const deck = document.getElementById('deck');
+    const noteDock = document.getElementById('noteDock');
+    const noteBody = document.getElementById('noteBody');
+    const scriptBody = document.getElementById('scriptBody');
+
+    function makeAutoVisual(s) {
+      const chips = (s.bullets || []).slice(0, 4).map(b => `<span class="chip">${b}</span>`).join('');
+      return `<div class="visual auto-visual">
+        <div class="auto-box">
+          <div class="auto-stage">${s.stage}</div>
+          <div class="auto-title">${s.title}</div>
+          <div class="chips">${chips}</div>
+        </div>
+      </div>`;
+    }
+
+    function makeCoverHeroVisual(s) {
+      const academy = s.coverAcademy || '塔罗学院';
+      const title = s.coverTitle || s.title || '塔罗公开体验课';
+      const subtitle = s.coverSubtitle || '';
+      const bg = s.coverImage || ASSETS.external.b2;
+      const hostImage = s.image ? `<div class="cover-host"><img src="${s.image}" onerror="this.style.display='none'"></div>` : '<div class="cover-host-placeholder">讲师照片区域</div>';
+      
+      return `<div class="cover-hero-wrap">
+        <div class="cover-hero-bg" style="--cover-image: url('${bg}')"></div>
+        <div class="cover-academy">${academy}</div>
+        ${hostImage}
+        <div class="cover-hero-content">
+          <h1 class="cover-main-title">${title}</h1>
+          <div class="cover-line"></div>
+          ${subtitle ? `<p class="cover-sub">${subtitle}</p>` : ''}
+        </div>
+      </div>`;
+    }
+
+    function makeCardsVisual(cards, isFullscreen = false, showTextStepHint = false) {
+      const items = cards.map((c, i) => `
+        <article class="card-slot${c.reversed ? ' is-reversed' : ''}" data-card-index="${i}">
+          <img src="${c.src}" alt="${c.label}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div class="card-ph">${c.ph}</div>
+          <div class="card-tag">${c.label}</div>
+        </article>
+      `).join('');
+
+      const wrapClass = isFullscreen ? 'cards-wrap cards-full' : 'cards-wrap';
+      const hintText = showTextStepHint
+        ? '空格逐张翻 • 三张后显示文字 • 按 1/2/3 聚焦'
+        : '空格逐张翻 • 按 1/2/3 聚焦';
+      const hint = `<div class="step-hint">${hintText}</div>`;
+      return `<div class="visual">
+        ${hint}
+        <div class="${wrapClass}">${items}</div>
+      </div>`;
+    }
+
+    function makeImageFullVisual(s) {
+      const visualClass = s.centerVisual ? 'visual method-center' : 'visual fullbleed';
+      return `<div class="${visualClass}"><img src="${s.image}" alt="slide-image" onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\\'ph\\'>图片未找到，请替换路径</div>'"></div>`;
+    }
+
+    function makeImageGridVisual(s) {
+      if (s.imageGrid?.layout === 'origin-system') {
+        const [main, sideA, sideB] = s.imageGrid.items || [];
+        const stripItems = [
+          '先统一语言系统，再进入案例拆解',
+          '本场只按 RWS 判断，不混搭',
+          '马赛 / 托特只做认知扩展'
+        ];
+        return `<div class="image-grid-shell origin-system">
+          <figure class="origin-feature-card">
+            <img class="origin-feature-image" src="${main?.src || ''}" alt="${main?.title || 'image'}" onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\\'ph\\'>图片未找到，请替换路径</div>'" />
+            <figcaption class="origin-feature-copy">
+              <div class="origin-feature-kicker">课堂主体系</div>
+              <div class="origin-feature-title">${main?.title || ''}</div>
+              <p class="origin-feature-desc">${main?.desc || ''}</p>
+            </figcaption>
+          </figure>
+          <div class="origin-side-stack">
+            <figure class="origin-mini-card">
+              <img src="${sideA?.src || ''}" alt="${sideA?.title || 'image'}" onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\\'ph\\'>图片未找到，请替换路径</div>'" />
+              <figcaption class="origin-mini-copy">
+                <div class="origin-mini-title">${sideA?.title || ''}</div>
+                <p class="origin-mini-desc">${sideA?.desc || ''}</p>
+              </figcaption>
+            </figure>
+            <figure class="origin-mini-card">
+              <img src="${sideB?.src || ''}" alt="${sideB?.title || 'image'}" onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\\'ph\\'>图片未找到，请替换路径</div>'" />
+              <figcaption class="origin-mini-copy">
+                <div class="origin-mini-title">${sideB?.title || ''}</div>
+                <p class="origin-mini-desc">${sideB?.desc || ''}</p>
+              </figcaption>
+            </figure>
+          </div>
+          <div class="origin-bottom-strip">
+            ${stripItems.map(text => `<div class="origin-chip">${text}</div>`).join('')}
+          </div>
+        </div>`;
+      }
+      const items = (s.imageGrid?.items || []).map((item) => `
+        <figure class="image-grid-card">
+          <img src="${item.src}" alt="${item.title || 'image'}" onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\\'ph\\'>图片未找到，请替换路径</div>'" />
+          <figcaption class="image-grid-caption">
+            <div class="image-grid-title">${item.title || ''}</div>
+            ${item.desc ? `<div class="image-grid-desc">${item.desc}</div>` : ''}
+          </figcaption>
+        </figure>
+      `).join('');
+      return `<div class="image-grid-shell">${items}</div>`;
+    }
+
+    function makeMethodFlowVisual(steps) {
+      const cards = (steps || []).map((step, i) => `
+        <article class="method-step" data-method-step-index="${i}">
+          <img src="${step.src}" alt="${step.label}" onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\\'ph\\'>图片未找到，请替换路径</div>'" />
+        </article>
+      `).join('');
+      return `<div class="visual method-flow">
+        <div class="method-flow-hint">按 1/2/3 出图 • 空格逐步继续</div>
+        <div class="method-flow-wrap">${cards}</div>
+      </div>`;
+    }
+
+    function makeTableVisual(s) {
+      const headers = (s.table?.headers || []).map(h => `<th>${h}</th>`).join('');
+      const rows = (s.table?.rows || []).map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('');
+      const gridClass = s.table?.gridClass || 'table-slide-grid-4';
+      const kickerClass = s.table?.kickerWide ? 'table-slide-kicker is-wide' : 'table-slide-kicker';
+      return `<div class="table-slide-shell">
+        <div class="${kickerClass}">${s.table?.kicker || ''}</div>
+        ${s.table?.subtitle ? `<div class="table-slide-subtitle">${s.table.subtitle}</div>` : ''}
+        <div class="table-slide-table-wrap">
+          <table class="table-slide-table ${gridClass}">
+            <thead><tr>${headers}</tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>`;
+    }
+
+    function makePriceVisual(s) {
+      if (s.priceOnly) {
+        return `<div class="price-reveal-wrap">
+          <div class="price-kicker">${s.priceKicker || '官方指导原价'}</div>
+          <div class="price-main"><span class="price-symbol">¥</span>${s.priceValue}</div>
+        </div>`;
+      }
+      
+      const steps = (s.depositSteps || []).map((step, i) => `
+        ${i > 0 ? `<div class="deposit-arrow" data-deposit-arrow="${i}">⬇</div>` : ''}
+        <div class="deposit-step" data-deposit-step="${i}">
+          <div class="deposit-tag">${step.tag}</div>
+          <div class="deposit-num ${step.highlight ? 'highlight' : ''} ${step.strike ? 'strike' : ''}">${step.val}</div>
+        </div>
+      `).join('');
+      
+      return `<div class="deposit-wrap">
+        ${steps}
+        <div class="feature-step-hint">按空格依次揭晓</div>
+      </div>`;
+    }
+
+    function makeFeatureVisual(s) {
+      const cards = (s.featureCards || []).map((card, i) => {
+        const lines = (card.lines || []).map(line => `<li>${line}</li>`).join('');
+        return `<article class="feature-card" data-feature-card-index="${i}">
+          <div class="feature-icon">${card.icon || '✦'}</div>
+          <div class="feature-title">${card.title || ''}</div>
+          ${lines ? `<ul class="feature-lines">${lines}</ul>` : ''}
+          ${card.desc ? `<div class="feature-desc">${card.desc}</div>` : ''}
+        </article>`;
+      }).join('');
+      const hasSubtitle = Boolean(s.featureSubtitle);
+      const shellClass = (hasSubtitle ? 'feature-shell has-subtitle' : 'feature-shell') + (s.premium ? ' premium-features' : '');
+      const subtitleHTML = hasSubtitle ? `<div class="feature-subtitle">${s.featureSubtitle}</div>` : '';
+
+      return `<div class="${shellClass}">
+        ${subtitleHTML}
+        <div class="feature-grid">${cards}</div>
+        <div class="feature-step-hint" data-feature-hint></div>
+      </div>`;
+    }
+
+    function makeKnowledgeVisual(s) {
+      const layout = s.knowledge?.layout || 'grid-4';
+      const variantClass = s.knowledge?.variant ? ` knowledge-${s.knowledge.variant}` : '';
+      const items = (s.knowledge?.items || []).map((item) => {
+        const isDeath = /death|死神/i.test(item.title || '');
+        const cardClass = `knowledge-card${isDeath ? ' knowledge-card-death' : ''}`;
+        return `<article class="${cardClass}">
+          <div class="knowledge-image-wrap">
+            <img src="${item.src}" alt="${item.title}" onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\\'ph\\'>图片未找到，请替换路径</div>'" />
+          </div>
+          <div>
+            <h3 class="knowledge-card-title">${item.title}</h3>
+            ${item.desc ? `<p class="knowledge-card-desc">${item.desc}</p>` : ''}
+          </div>
+        </article>`;
+      }).join('');
+
+      return `<div class="knowledge-shell${variantClass}">
+        ${s.knowledge?.subtitle ? `<div class="knowledge-subtitle">${s.knowledge.subtitle}</div>` : ''}
+        <div class="knowledge-grid ${layout}">${items}</div>
+        ${s.knowledge?.tip ? `<div class="knowledge-tip">${s.knowledge.tip}</div>` : ''}
+      </div>`;
+    }
+
+    function makeCardDetail(cardName, position, insight, reflection, imageSrc, phText = '请放牌面图', isReversed = false) {
+      const reflectionHTML = reflection ? `<div class="card-detail-reflection is-hidden" data-reflection><strong>看到这张牌，联想到：</strong><br/>${reflection}</div>` : '';
+      const stepHintHTML = (reflection || insight) ? '<div class="card-detail-step-hint" data-detail-hint></div>' : '';
+      const insightHTML = insight ? `<div class="card-detail-insight" data-insight>${insight}</div>` : '';
+      return `<div class="card-detail${isReversed ? ' is-reversed' : ''}">
+        <div class="card-detail-image">
+          <img src="${imageSrc}" alt="${cardName}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div class="card-detail-ph">${phText}</div>
+        </div>
+        <div class="card-detail-text is-hidden" data-detail-text>
+          <h2 class="card-detail-name">${cardName}</h2>
+          <div class="card-detail-position">${position}</div>
+          ${reflectionHTML}
+          ${stepHintHTML}
+          ${insightHTML}
+        </div>
+      </div>`;
+    }
+
+    function makeCaseScriptPanel(text) {
+      if (!text) return '';
+      return `<div class="case-script-panel is-hidden" data-case-script>${text}</div>`;
+    }
+
+    function makeSlide(s, index, total) {
+      const el = document.createElement('section');
+      el.className = 'slide';
+      if (s.slideClass) {
+        s.slideClass.split(/\s+/).filter(Boolean).forEach(cls => el.classList.add(cls));
+      }
+      if (index === 0) el.classList.add('active');
+
+      let mainHTML = '';
+
+      if (s.coverHero) {
+        el.classList.add('cover-hero');
+        mainHTML = makeCoverHeroVisual(s);
+      } else if (s.cardDetail) {
+        el.classList.add('image-only');
+        const reflection = s.cardDetail.reflection || '';
+        mainHTML = `<div class="body single">${makeCardDetail(s.cardDetail.name, s.cardDetail.position, s.cardDetail.insight, reflection, s.cardDetail.image, s.cardDetail.ph || '请放牌面图', Boolean(s.cardDetail.reversed))}</div>`;
+      } else if (s.imageGrid) {
+        el.classList.add('image-grid-slide');
+        mainHTML = `<div class="body single">${makeImageGridVisual(s)}</div>`;
+      } else if (s.featureCards) {
+        el.classList.add('table-slide');
+        mainHTML = `<div class="body single">${makeFeatureVisual(s)}</div>`;
+        if (s.featureStepReveal) el.dataset.feature = '1';
+      } else if (s.knowledge) {
+        el.classList.add('table-slide');
+        mainHTML = `<div class="body single">${makeKnowledgeVisual(s)}</div>`;
+      } else if (s.table) {
+        el.classList.add('table-slide');
+        const footerText = s.table.footer || '';
+        mainHTML = `<div class="body single">${makeTableVisual(s)}</div>`;
+        el.dataset.table = '1';
+      } else if (s.cards) {
+        if (s.drawOnly) el.classList.add('draw-only');
+        el.classList.add('cards-full');
+        const desc = s.caseDesc ? `<div class="case-question" data-case-desc>${s.caseDesc}</div>` : '';
+        const caseScript = makeCaseScriptPanel(s.caseScript || '');
+        const showTextStepHint = Boolean(s.caseDesc || s.caseScript) && !s.drawOnly;
+        mainHTML = `<div class="body single cards-stack">${desc}${makeCardsVisual(s.cards, true, showTextStepHint)}${s.drawOnly ? '' : caseScript}</div>`;
+      } else if (s.methodFlow) {
+        mainHTML = `<div class="body single">${makeMethodFlowVisual(s.methodSteps || [])}</div>`;
+        el.dataset.methodflow = '1';
+      } else if (s.chatSequence) {
+        el.classList.add('chat-slide');
+        let bubbles = s.chatSequence.map((chat, i) => 
+          `<div class="chat-bubble ${chat.align}" data-chat-index="${i}">${chat.text}</div>`
+        ).join('');
+        let finalTxt = s.finalText ? `<div class="chat-final-text" data-chat-final>${s.finalText}</div>` : '';
+        mainHTML = `<div class="body single"><div class="chat-container">${bubbles}${finalTxt}</div></div>`;
+        el.dataset.chat = '1';
+      } else if (s.priceOnly || s.depositSteps) {
+        el.classList.add('price-slide');
+        mainHTML = `<div class="body single">${makePriceVisual(s)}</div>`;
+        if (s.depositSteps) el.dataset.deposit = '1';
+      } else if (s.image) {
+        if (!s.centerVisual) el.classList.add('image-only');
+        mainHTML = `<div class="body single">${makeImageFullVisual(s)}</div>`;
+      } else {
+        if (s.singleColumn) {
+          const lineItems = s.bullets.map((b, i) => `<li data-line-item="${i}">${b}</li>`).join('');
+          mainHTML = `<div class="body single"><div class="panel single-story"><div><ul class="bullets" data-line-list>${lineItems}</ul><div class="line-step-hint" data-line-hint></div></div></div></div>`;
+          el.dataset.line = '1';
+        } else {
+          mainHTML = `<div class="body"><div class="panel"><ul class="bullets">${s.bullets.map(b => `<li>${b}</li>`).join('')}</ul></div>${makeAutoVisual(s)}</div>`;
+        }
+      }
+
+      el.innerHTML = s.coverHero
+        ? `${mainHTML}`
+        : `
+        <div class="head">
+          <span class="stage">${s.stage}</span>
+          <h2 class="title">${s.title}</h2>
+        </div>
+        ${mainHTML}
+        ${s.table?.footer ? `<div class="table-slide-footer"><span>${s.table.footer.left || ''}</span><span>${s.table.footer.right || ''}</span></div>` : ''}
+        <div class="footer">
+          <span>塔罗体验课PPT V2</span>
+          <span>${index + 1} / ${total}</span>
+        </div>
+      `;
+
+      const layoutGuide = s.imgGuide ? `${s.imgGuide}\n` : '';
+      el.dataset.note = `${layoutGuide}${s.note || ''}`;
+      el.dataset.script = s.script || '';
+      if (s.cards) el.dataset.case = '1';
+      if (s.cardDetail) el.dataset.detail = '1';
+      return el;
+    }
+
+    slides.forEach((s, i) => deck.appendChild(makeSlide(s, i, slides.length)));
+
+    let current = 0;
+    let noteOpen = false;
+    const caseState = {};
+    const detailState = {};
+    const lineState = {};
+    const methodFlowState = {};
+    const featureState = {};
+
+    function initFeatureSlide(slideEl) {
+      if (!slideEl || slideEl.dataset.feature !== '1') return;
+      if (!featureState[current]) featureState[current] = { revealed: 1 };
+      const state = featureState[current];
+      const cards = Array.from(slideEl.querySelectorAll('[data-feature-card-index]'));
+      cards.forEach((card, i) => {
+        card.classList.toggle('feature-card-hidden', i >= state.revealed);
+      });
+
+      const hintEl = slideEl.querySelector('[data-feature-hint]');
+      if (hintEl) {
+        const hasMore = state.revealed < cards.length;
+        hintEl.classList.toggle('is-hidden', !hasMore);
+        if (hasMore) hintEl.textContent = '按空格或右方向键逐竖行显示';
+      }
+    }
+
+    function updateMethodFlow(slideEl, state) {
+      const steps = Array.from(slideEl.querySelectorAll('.method-step'));
+      steps.forEach((step, i) => {
+        step.classList.toggle('revealed', i < state.revealed);
+        step.classList.toggle('active', i === state.active && i < state.revealed);
+      });
+    }
+
+    function initMethodFlowSlide(slideEl) {
+      if (!slideEl || slideEl.dataset.methodflow !== '1') return;
+      if (!methodFlowState[current]) methodFlowState[current] = { revealed: 0, active: -1 };
+      const state = methodFlowState[current];
+      updateMethodFlow(slideEl, state);
+    }
+
+    function initLineSlide(slideEl) {
+      if (!slideEl || slideEl.dataset.line !== '1') return;
+      if (!lineState[current]) lineState[current] = { revealed: 1 };
+      const state = lineState[current];
+
+      const lineItems = Array.from(slideEl.querySelectorAll('[data-line-item]'));
+      lineItems.forEach((item, i) => {
+        item.classList.toggle('line-item-hidden', i >= state.revealed);
+      });
+
+      const hintEl = slideEl.querySelector('[data-line-hint]');
+      if (hintEl) {
+        const hasMore = state.revealed < lineItems.length;
+        hintEl.classList.toggle('is-hidden', !hasMore);
+        if (hasMore) hintEl.textContent = '按空格或右方向键逐行显示';
+      }
+    }
+
+    function updateCaseCards(slideEl, state) {
+      const cards = Array.from(slideEl.querySelectorAll('.card-slot'));
+      cards.forEach((card, i) => {
+        card.classList.toggle('revealed', i < state.revealed);
+        card.classList.toggle('active', i === state.active && i < state.revealed);
+      });
+    }
+
+    function initCaseSlide(slideEl) {
+      if (!slideEl || slideEl.dataset.case !== '1') return;
+      if (!caseState[current]) caseState[current] = { revealed: 0, active: -1, textRevealed: false };
+      const state = caseState[current];
+      const cards = Array.from(slideEl.querySelectorAll('.card-slot'));
+      const descEl = slideEl.querySelector('[data-case-desc]');
+      const scriptEl = slideEl.querySelector('[data-case-script]');
+
+      cards.forEach((card, i) => {
+        card.onclick = () => {
+          if (i < state.revealed) {
+            state.active = i;
+            updateCaseCards(slideEl, state);
+          }
+        };
+      });
+
+      if (scriptEl) scriptEl.classList.toggle('is-hidden', !state.textRevealed);
+      updateCaseCards(slideEl, state);
+    }
+
+    function initDetailSlide(slideEl) {
+      if (!slideEl || slideEl.dataset.detail !== '1') return;
+      if (!detailState[current]) detailState[current] = { phase: 0 };
+      const state = detailState[current];
+
+      const detailWrap = slideEl.querySelector('.card-detail');
+      const detailTextEl = slideEl.querySelector('[data-detail-text]');
+      const reflectionEl = slideEl.querySelector('[data-reflection]');
+      const insightEl = slideEl.querySelector('[data-insight]');
+      const hintEl = slideEl.querySelector('[data-detail-hint]');
+
+      if (detailWrap) detailWrap.classList.toggle('detail-image-only', state.phase === 0);
+      if (detailTextEl) detailTextEl.classList.toggle('is-hidden', state.phase === 0);
+
+      if (reflectionEl) reflectionEl.classList.toggle('is-hidden', state.phase < 1);
+      if (insightEl) insightEl.classList.toggle('is-hidden', state.phase < 2);
+
+      if (hintEl) {
+        const hasReflection = Boolean(reflectionEl);
+        const hasInsight = Boolean(insightEl);
+        if (!hasReflection && !hasInsight) {
+          hintEl.classList.add('is-hidden');
+        } else if (state.phase === 0 && hasReflection) {
+          hintEl.classList.remove('is-hidden');
+          hintEl.textContent = '按空格或右方向键显示画面联想';
+        } else if (state.phase <= 1 && hasInsight) {
+          hintEl.classList.remove('is-hidden');
+          hintEl.textContent = '按空格或右方向键显示解读';
+        } else {
+          hintEl.classList.add('is-hidden');
+        }
+      }
+    }
+
+    function stepCaseForward(slideEl) {
+      if (!slideEl || slideEl.dataset.case !== '1') return false;
+      if (!caseState[current]) caseState[current] = { revealed: 0, active: -1, textRevealed: false };
+      const state = caseState[current];
+      const cards = slideEl.querySelectorAll('.card-slot');
+      const hasTextLayer = Boolean(slideEl.querySelector('[data-case-desc], [data-case-script]'));
+
+      if (state.revealed < cards.length) {
+        state.revealed += 1;
+        state.active = state.revealed - 1;
+        updateCaseCards(slideEl, state);
+        return true;
+      }
+      if (hasTextLayer && !state.textRevealed) {
+        state.textRevealed = true;
+        initCaseSlide(slideEl);
+        return true;
+      }
+      return false;
+    }
+
+    function stepLineForward(slideEl) {
+      if (!slideEl || slideEl.dataset.line !== '1') return false;
+      if (!lineState[current]) lineState[current] = { revealed: 1 };
+      const state = lineState[current];
+      const lineItems = slideEl.querySelectorAll('[data-line-item]');
+
+      if (state.revealed < lineItems.length) {
+        state.revealed += 1;
+        initLineSlide(slideEl);
+        return true;
+      }
+      return false;
+    }
+
+    function stepMethodFlowForward(slideEl) {
+      if (!slideEl || slideEl.dataset.methodflow !== '1') return false;
+      if (!methodFlowState[current]) methodFlowState[current] = { revealed: 0, active: -1 };
+      const state = methodFlowState[current];
+      const steps = slideEl.querySelectorAll('.method-step');
+      if (state.revealed < steps.length) {
+        state.revealed += 1;
+        state.active = state.revealed - 1;
+        updateMethodFlow(slideEl, state);
+        return true;
+      }
+      return false;
+    }
+
+    const chatState = {};
+    function initChatSlide(slideEl) {
+      if (!slideEl || slideEl.dataset.chat !== '1') return;
+      if (!chatState[current]) chatState[current] = { revealed: 0 };
+      const state = chatState[current];
+      const bubbles = slideEl.querySelectorAll('.chat-bubble');
+      bubbles.forEach((b, i) => {
+        if (i < state.revealed) b.classList.add('revealed');
+        else b.classList.remove('revealed');
+      });
+      const finalEl = slideEl.querySelector('.chat-final-text');
+      if (finalEl) {
+        if (state.revealed > bubbles.length) finalEl.classList.add('revealed');
+        else finalEl.classList.remove('revealed');
+      }
+    }
+    
+    function stepChatForward(slideEl) {
+      if (!slideEl || slideEl.dataset.chat !== '1') return false;
+      if (!chatState[current]) chatState[current] = { revealed: 0 };
+      const state = chatState[current];
+      const bubbles = slideEl.querySelectorAll('.chat-bubble');
+      const maxSteps = bubbles.length + (slideEl.querySelector('.chat-final-text') ? 0 : 0); // it reveals with the last bubble, or extra step? Let's make final text an extra step
+      const totalSteps = bubbles.length + (slideEl.querySelector('.chat-final-text') ? 1 : 0);
+      if (state.revealed < totalSteps) {
+        state.revealed += 1;
+        initChatSlide(slideEl);
+      initDepositSlide(slideEl);
+        return true;
+      }
+      return false;
+    }
+
+    function stepFeatureForward(slideEl) {
+      if (!slideEl || slideEl.dataset.feature !== '1') return false;
+      if (!featureState[current]) featureState[current] = { revealed: 1 };
+      const state = featureState[current];
+      const cards = slideEl.querySelectorAll('[data-feature-card-index]');
+
+      if (state.revealed < cards.length) {
+        state.revealed += 1;
+        initFeatureSlide(slideEl);
+        return true;
+      }
+      return false;
+    }
+
+    function stepDetailForward(slideEl) {
+      if (!slideEl || slideEl.dataset.detail !== '1') return false;
+      if (!detailState[current]) detailState[current] = { phase: 0 };
+      const state = detailState[current];
+      const hasReflection = Boolean(slideEl.querySelector('[data-reflection]'));
+      const hasInsight = Boolean(slideEl.querySelector('[data-insight]'));
+      const maxPhase = (hasReflection ? 1 : 0) + (hasInsight ? 1 : 0);
+
+      if (state.phase < maxPhase) {
+        state.phase += 1;
+        initDetailSlide(slideEl);
+        return true;
+      }
+      return false;
+    }
+
+    function focusCaseCard(index) {
+      const all = Array.from(document.querySelectorAll('.slide'));
+      const slideEl = all[current];
+      if (!slideEl || slideEl.dataset.case !== '1') return;
+      const state = caseState[current];
+      if (!state) return;
+      if (index < state.revealed) {
+        state.active = index;
+        updateCaseCards(slideEl, state);
+      }
+    }
+
+    function focusMethodFlowStep(index) {
+      const all = Array.from(document.querySelectorAll('.slide'));
+      const slideEl = all[current];
+      if (!slideEl || slideEl.dataset.methodflow !== '1') return;
+      if (!methodFlowState[current]) methodFlowState[current] = { revealed: 0, active: -1 };
+      const state = methodFlowState[current];
+      const steps = slideEl.querySelectorAll('.method-step');
+      if (index >= 0 && index < steps.length) {
+        state.revealed = Math.max(state.revealed, index + 1);
+        state.active = index;
+        updateMethodFlow(slideEl, state);
+      }
+    }
+
+    
+    const depositState = {};
+    function initDepositSlide(slideEl) {
+      if (!slideEl || slideEl.dataset.deposit !== '1') return;
+      if (!depositState[current]) depositState[current] = { revealed: 1 };
+      updateDeposit(slideEl, depositState[current]);
+    }
+    function updateDeposit(slideEl, state) {
+      const steps = slideEl.querySelectorAll('[data-deposit-step]');
+      const arrows = slideEl.querySelectorAll('[data-deposit-arrow]');
+      steps.forEach((el, i) => {
+        el.classList.toggle('revealed', i < state.revealed);
+      });
+      arrows.forEach((el, i) => {
+        el.classList.toggle('revealed', parseInt(el.dataset.depositArrow) < state.revealed);
+      });
+    }
+    function stepDepositForward(slideEl) {
+      if (!slideEl || slideEl.dataset.deposit !== '1') return false;
+      if (!depositState[current]) depositState[current] = { revealed: 1 };
+      const state = depositState[current];
+      const steps = slideEl.querySelectorAll('[data-deposit-step]');
+      if (state.revealed < steps.length) {
+        state.revealed += 1;
+        updateDeposit(slideEl, state);
+        return true;
+      }
+      return false;
+    }
+
+function render() {
+      const all = Array.from(document.querySelectorAll('.slide'));
+      all.forEach((el, i) => el.classList.toggle('active', i === current));
+      document.title = `(${current + 1}/${all.length}) 塔罗体验课PPT V2`;
+      const note = all[current].dataset.note || '本页暂无备注';
+      const script = all[current].dataset.script || '本页暂无逐字稿';
+      noteBody.textContent = note;
+      scriptBody.textContent = script;
+      initFeatureSlide(all[current]);
+      initLineSlide(all[current]);
+      initMethodFlowSlide(all[current]);
+      initCaseSlide(all[current]);
+      initDetailSlide(all[current]);
+      initChatSlide(all[current]);
+      initDepositSlide(all[current]);
+    }
+
+    function next() {
+      const all = Array.from(document.querySelectorAll('.slide'));
+      if (stepFeatureForward(all[current])) return;
+      if (stepLineForward(all[current])) return;
+      if (stepMethodFlowForward(all[current])) return;
+      if (stepCaseForward(all[current])) return;
+      if (stepDetailForward(all[current])) return;
+      if (stepChatForward(all[current])) return;
+      if (stepDepositForward(all[current])) return;
+      const total = slides.length;
+      current = Math.min(total - 1, current + 1);
+      render();
+    }
+
+    function prev() {
+      current = Math.max(0, current - 1);
+      render();
+    }
+
+    document.getElementById('nextBtn').addEventListener('click', next);
+    document.getElementById('prevBtn').addEventListener('click', prev);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        next();
+      }
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') prev();
+      if (e.key === '1') { focusMethodFlowStep(0); focusCaseCard(0); }
+      if (e.key === '2') { focusMethodFlowStep(1); focusCaseCard(1); }
+      if (e.key === '3') { focusMethodFlowStep(2); focusCaseCard(2); }
+      if (e.key.toLowerCase() === 'n') {
+        noteOpen = !noteOpen;
+        noteDock.classList.toggle('show', noteOpen);
+      }
+      if (e.key.toLowerCase() === 'f') {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+        else document.exitFullscreen();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
